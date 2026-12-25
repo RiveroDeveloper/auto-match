@@ -37,7 +37,10 @@
     "min": "Min",
     "max": "Max",
     "from": "From",
-    "to": "To"
+    "to": "To",
+    "retry": "Try again",
+    "saving": "Saving...",
+    "showMore": "Show more"
   },
   "nav": {
     "home": "Home",
@@ -53,40 +56,45 @@
   },
   "hero": {
     "badge": "YOUR SMARTEST DECISION",
-    "title": "YOUR IDEAL CAR",
-    "subtitle": "Stop searching everywhere. Compare, analyze and choose the perfect vehicle for you with real data and expert opinions.",
-    "brandLabel": "BRAND",
+    "title": "Your ideal car",
+    "subtitle": "Search, compare and choose with the data in view: price, power, fuel use and room for every car.",
+    "brandLabel": "Brand",
     "brandPlaceholder": "Select brand",
-    "modelLabel": "MODEL",
+    "modelLabel": "Model",
     "modelPlaceholder": "E.g: Corolla, Civic, Sentra",
-    "budgetLabel": "BUDGET",
+    "budgetLabel": "Budget",
     "budgetPlaceholder": "Price range",
-    "findButton": "FIND",
-    "budgetRanges": {
-      "0-15000": "$0 - $15,000",
-      "15000-30000": "$15,000 - $30,000",
-      "30000-45000": "$30,000 - $45,000",
-      "45000-60000": "$45,000 - $60,000",
-      "60000+": "$60,000+"
-    }
+    "findButton": "Find cars",
+    "bodyLabel": "Body style",
+    "colorLabel": "Color",
+    "anyBody": "Any",
+    "anyColor": "Any color",
+    "stageHint": "Drag the car to turn it",
+    "turnLeft": "Turn left",
+    "turnRight": "Turn right",
+    "anyBrand": "All brands",
+    "carAlt": "3D example car that changes body style and color with your search",
+    "upTo": "Up to {{max}}",
+    "moreThan": "Over {{min}}"
   },
   "differentiator": {
-    "badge": "DIFFERENTIATOR AGAINST COMPETITORS",
-    "title": "How It Works",
-    "subtitle": "Our platform revolutionizes the way you find your ideal vehicle with advanced technology and accurate data.",
-    "step1Title": "GUIDED SEARCH",
-    "step1Desc": "We don't just list cars, we guide your search with structured data and personalized suggestions.",
-    "step2Title": "IN-DEPTH COMPARISON",
-    "step2Desc": "Compare key specifications, ideal for users who want to make informed decisions.",
-    "step3Title": "VISUAL DASHBOARD",
-    "step3Desc": "Access a summary of prices, features and ratings for each vehicle."
+    "title": "How it works",
+    "subtitle": "Filter the catalog, put your favorites side by side and see why one suits you better than another.",
+    "step1Title": "Guided search",
+    "step1Desc": "Start with the brand, then narrow by price, year, color and body style until only the right ones are left.",
+    "step2Title": "In-depth comparison",
+    "step2Desc": "Put up to three cars in one table and see which wins on price, power, fuel use and room.",
+    "step3Title": "Analysis of every car",
+    "step3Desc": "Each score comes from comparing the car with the rest of the catalog.",
+    "step1Cta": "Pick a brand to see its cars",
+    "step2Cta": "Compare these two",
+    "step3Cta": "See analysis"
   },
   "search": {
     "title": "Search results",
-    "showing": "Showing {{count}} vehicles",
     "findPerfect": "Find the perfect vehicle for you",
     "noResults": "No vehicles found",
-    "noResultsDesc": "Try adjusting your search filters",
+    "noResultsDesc": "Remove a filter or widen the price range.",
     "sortBy": "Sort by:",
     "bestMatch": "Best match",
     "priceLow": "Price: Low to High",
@@ -94,7 +102,10 @@
     "yearNew": "Year: Newest",
     "rating": "Rating",
     "searchVehicles": "Search Vehicles",
-    "searchPlaceholder": "Search vehicle..."
+    "searchPlaceholder": "Search vehicle...",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "showing_one": "1 vehicle",
+    "showing_other": "{{count}} vehicles"
   },
   "filters": {
     "title": "Filters",
@@ -117,9 +128,9 @@
     "available": "Available",
     "notAvailable": "Not available",
     "notFound": "Vehicle not found",
-    "created": "Vehicle created successfully",
-    "updated": "Vehicle updated successfully",
-    "deleted": "Vehicle deleted successfully",
+    "created": "Vehicle added",
+    "updated": "Changes saved",
+    "deleted": "Vehicle deleted",
     "details": "Vehicle details",
     "viewDetails": "View Details",
     "specifications": "Specifications",
@@ -133,20 +144,26 @@
     "promoted": "Featured",
     "noMake": "No make",
     "noBrand": "No brand",
-    "noCategory": "No category"
+    "noCategory": "No category",
+    "removeCompare": "Remove from comparison"
   },
   "cart": {
     "title": "Shopping cart",
     "empty": "Your cart is empty",
     "total": "Total",
-    "checkout": "Checkout",
     "remove": "Remove",
     "continueShopping": "Continue shopping",
     "itemAdded": "Item added to cart",
-    "itemRemoved": "Item removed from cart",
-    "itemsCount": "{{count}} item(s) in cart",
-    "itemsCount_one": "1 item in cart",
-    "itemsCount_other": "{{count}} items in cart"
+    "itemRemoved": "Vehicle removed from cart",
+    "itemsCount_one": "1 vehicle in cart",
+    "itemsCount_other": "{{count}} vehicles in cart",
+    "inCart": "In cart",
+    "emptyHint": "Add cars from the catalog and download a quote for all of them.",
+    "guest": "This cart is saved in this browser. To move it to your account:",
+    "compare_one": "Compare",
+    "compare_other": "Compare {{count}}",
+    "quote": "Download quote",
+    "rateNote": "Approximate conversion at the daily rate. The quote is in US dollars."
   },
   "auth": {
     "login": "Login",
@@ -164,7 +181,7 @@
     "loginSuccess": "Login successful",
     "signupSuccess": "Signup successful",
     "logoutSuccess": "Logged out",
-    "invalidCredentials": "Invalid credentials",
+    "invalidCredentials": "The email or password is not right.",
     "createAccount": "Create account",
     "fullName": "Full name",
     "fullNamePlaceholder": "Your full name",
@@ -177,7 +194,9 @@
     "createAccountError": "Error creating account. Please try again.",
     "loginHere": "Login here",
     "loggingIn": "Logging in...",
-    "loginError": "Login error. Check your credentials."
+    "loginError": "Login error. Check your credentials.",
+    "emailOrUser": "Email or username",
+    "passwordHint": "At least 8 characters, not only numbers."
   },
   "admin": {
     "title": "Admin Panel",
@@ -189,9 +208,9 @@
     "registeredVehicles": "Registered Vehicles",
     "editVehicle": "Edit Vehicle",
     "deleteVehicle": "Delete Vehicle",
-    "confirmDelete": "Are you sure you want to delete this vehicle?",
+    "confirmDelete": "Delete this vehicle? This cannot be undone.",
     "registerVehicle": "Register Vehicle",
-    "register": "Register",
+    "register": "Add",
     "model": "Model",
     "year": "Year",
     "color": "Color",
@@ -202,52 +221,35 @@
     "selectFile": "Add Image",
     "allFieldsRequired": "All fields are required",
     "loadingVehicles": "Loading vehicles...",
-    "noVehiclesFound": "No vehicles found."
+    "noVehiclesFound": "No vehicles found.",
+    "brand": "Brand",
+    "priceUsd": "Price (USD)",
+    "changeFile": "Change image",
+    "markSold": "Mark as sold",
+    "markAvailable": "Mark as available",
+    "readOnly": "This is a read-only demo of the panel. To make changes, log in with a staff account.",
+    "staffOnly": "Your account cannot change the catalog."
   },
   "comparison": {
     "title": "Vehicle Comparison",
-    "subtitle": "Compare specifications, prices and features of up to 3 vehicles",
+    "subtitle": "Price, specifications and scores for up to 3 vehicles, side by side.",
     "clearAll": "Clear All",
     "addVehicle": "Add vehicle",
-    "goToCatalog": "Go to catalog to add vehicles",
+    "goToCatalog": "See the full catalog",
     "inComparison": "In Comparison",
     "addToComparison": "Add to Comparison",
     "technicalSpecs": "Technical Specifications",
     "specification": "Specification",
-    "expertRatings": "Expert Ratings",
-    "features": "Features",
-    "priceComparison": "Price Comparison",
     "availableVehicles": "Available Vehicles to Compare",
     "overallScore": "Overall Score:",
     "noVehicles": "No vehicles to compare",
     "selectToStart": "Select vehicles from the list below to start comparing",
-    "notAvailable": "Not available",
-    "specs": {
-      "engine": "Engine",
-      "power": "Power",
-      "torque": "Torque",
-      "transmission": "Transmission",
-      "fuelType": "Fuel Type",
-      "fuelConsumption": "Fuel Consumption",
-      "acceleration": "0-100 Acceleration",
-      "topSpeed": "Top Speed",
-      "seats": "Seats",
-      "doors": "Doors",
-      "cargo": "Cargo",
-      "drivetrain": "Drivetrain",
-      "weight": "Weight",
-      "length": "Length",
-      "width": "Width",
-      "height": "Height"
-    },
-    "ratings": {
-      "safety": "Safety",
-      "comfort": "Comfort",
-      "technology": "Technology",
-      "performance": "Performance",
-      "reliability": "Reliability",
-      "value": "Value"
-    }
+    "notAvailable": "No data",
+    "inTray": "{{count}} of 3 to compare",
+    "added": "Comparing",
+    "best": "Best",
+    "full_one": "You can only compare 1 at a time.",
+    "full_other": "You can compare up to {{count}}. Remove one to add this."
   },
   "features": {
     "title": "Features",
@@ -276,140 +278,127 @@
   },
   "errors": {
     "generic": "An error occurred. Please try again.",
-    "network": "Connection error. Check your internet.",
+    "network": "We could not reach the server.",
     "notFound": "Not found",
-    "unauthorized": "Unauthorized",
+    "unauthorized": "Your account is not allowed to do this.",
     "serverError": "Server error",
     "vehicleIdNotProvided": "Vehicle ID not provided",
-    "loadingVehicleDetails": "Error loading vehicle details"
+    "loadingVehicleDetails": "Error loading vehicle details",
+    "sessionExpired": "Your session ended. Please log in again.",
+    "vehicleSold": "This vehicle is no longer available.",
+    "pageNotFound": "This page does not exist",
+    "crash": "Something went wrong",
+    "crashHint": "Reload the page to continue.",
+    "reload": "Reload"
   },
   "details": {
     "backToSearch": "Back to search",
     "viewAllPhotos": "View all photos",
     "averageRating": "Average rating",
     "vehiclePrice": "Vehicle price",
-    "cashPrice": "*Cash price",
+    "cashPrice": "Cash price",
     "addToCart": "Add to cart",
     "save": "Save",
-    "visualDashboard": "Visual Dashboard",
+    "visualDashboard": "How it compares",
     "enginePerformance": "Engine and Performance",
-    "expertScore": "Expert Score",
     "idealFor": "Ideal for",
     "mainFeatures": "Main Features",
     "technicalSpecs": "Technical Specifications",
-    "expertReviews": "Expert Reviews",
-    "availableDealers": "Available Dealers",
     "contact": "Contact",
     "units": "units",
     "loadingDetails": "Loading vehicle details...",
     "error": "Error",
     "vehicleNotFound": "Vehicle not found",
     "tabs": {
-      "overview": "Overview",
       "specs": "Specifications",
-      "reviews": "Reviews",
-      "dealers": "Dealers"
+      "reviews": "Reviews"
     },
     "specsTitle": "Technical Specifications",
-    "reviewQuote": "A reliable vehicle with good features for the Colombian market.",
-    "reviewSource": "AutoMatch Review",
-    "reviewAuthor": "AutoMatch Team"
+    "reviewCount_one": "1 review",
+    "reviewCount_other": "{{count}} reviews",
+    "illustration": "Illustrative image: this vehicle has no photo of its own yet.",
+    "noSpecs": "There is no specification sheet for this vehicle yet.",
+    "noReviews": "This vehicle has no reviews yet.",
+    "specsNote": "Approximate figures for the model. Confirm them with the seller for the exact version.",
+    "similar": "Others at a similar price"
   },
   "featuresPage": {
-    "badge": "ADVANCED FEATURES",
-    "title": "Intelligent Vehicle Analysis",
-    "subtitle": "Discover AutoMatch's most advanced features. Our platform uses artificial intelligence and data analysis to provide you with the most accurate information about each vehicle.",
+    "title": "Analysis of every car",
+    "subtitle": "Scores you can follow: each one compares the car with every other in the catalog.",
     "intelligentSearch": {
-      "title": "Intelligent Search",
-      "description": "Advanced filters that adapt to your specific needs, using machine learning algorithms to find the perfect vehicle."
+      "title": "Flexible search",
+      "description": "Type a brand, model or year and combine filters. The link keeps your search so you can share it."
     },
     "dataAnalysis": {
-      "title": "Data Analysis",
-      "description": "Complete evaluation of performance, safety, comfort and technology based on real data and expert reviews."
+      "title": "Explained scores",
+      "description": "Price within its category, fuel use, power for its weight and age, on a scale from 1 to 10."
     },
     "advancedComparison": {
-      "title": "Advanced Comparison",
-      "description": "Compare up to 3 vehicles side by side with detailed metrics and interactive visualizations."
+      "title": "Side by side comparison",
+      "description": "Up to 3 vehicles in one table that marks the best figure in each row."
     },
     "personalizedRecommendations": {
-      "title": "Personalized Recommendations",
-      "description": "Intelligent suggestions based on your driver profile, budget and specific preferences."
+      "title": "What each one is good for",
+      "description": "City, highway, family or cargo, based on fuel use, power and seats."
     },
     "reliableData": {
-      "title": "Reliable Data",
-      "description": "Information verified directly from official dealerships and reliable sources in the automotive sector."
+      "title": "Three currencies",
+      "description": "Prices in pesos, dollars or euros at the daily exchange rate."
     },
     "intuitiveInterface": {
-      "title": "Intuitive Interface",
-      "description": "Modern and easy-to-use design that makes finding your ideal vehicle a pleasant experience."
+      "title": "PDF reports",
+      "description": "Download one car's sheet or a quote for your whole cart."
     },
     "cta": {
-      "title": "Ready to Find Your Ideal Vehicle?",
-      "subtitle": "Explore our platform and discover why thousands of users trust AutoMatch",
-      "startSearch": "Start Search",
-      "compareVehicles": "Compare Vehicles"
+      "title": "Find yours",
+      "subtitle": "Start with the catalog or compare the ones you have in mind.",
+      "startSearch": "See the catalog",
+      "compareVehicles": "Compare"
     }
   },
   "analysis": {
-    "title": "Vehicle Data Analysis",
-    "subtitle": "Select a vehicle to see its detailed analysis and recommendations",
-    "selectVehicle": "Select a Vehicle",
+    "title": "Analyze a vehicle",
+    "subtitle": "Pick one to see where it stands out and where it does not.",
+    "selectVehicle": "Vehicle",
     "overallScore": "Overall Score:",
-    "keyInsights": "Key Insights",
-    "recommendations": "Recommendations",
+    "keyInsights": "What the data says",
     "compareVehicle": "Compare Vehicle",
     "inComparison": "In Comparison",
-    "saveAnalysis": "Save Analysis",
-    "categories": {
+    "saveAnalysis": "Download PDF sheet",
+    "best": "Highest scores",
+    "scoreTitle": "Scores",
+    "howScored_one": "Scale from 1 to 10 against 1 vehicle.",
+    "howScored_other": "Scale from 1 to 10 by its place among the {{count}} vehicles in the catalog. Price is compared within its category.",
+    "scores": {
+      "overall": "Overall",
+      "value": "Price",
+      "efficiency": "Fuel use",
       "performance": "Performance",
-      "safety": "Safety",
-      "comfort": "Comfort",
-      "technology": "Technology",
-      "value": "Value",
-      "overall": "Overall"
+      "newness": "Age"
     },
-    "metrics": {
-      "acceleration": "Acceleration",
-      "topSpeed": "Top Speed",
-      "fuelEfficiency": "Fuel Efficiency",
-      "handling": "Handling",
-      "crashTest": "Crash Test",
-      "safetyFeatures": "Safety Features",
-      "visibility": "Visibility",
-      "braking": "Braking",
-      "rideQuality": "Ride Quality",
-      "noiseLevel": "Noise Level",
-      "seatComfort": "Seat Comfort",
-      "climateControl": "Climate Control",
-      "infotainment": "Infotainment",
-      "connectivity": "Connectivity",
-      "driverAssistance": "Driver Assistance",
-      "userInterface": "User Interface",
-      "price": "Price",
-      "reliability": "Reliability",
-      "resaleValue": "Resale Value",
-      "maintenance": "Maintenance"
+    "facts": {
+      "priceBelow": "Costs {{percent}}% less than its category average",
+      "priceAbove": "Costs {{percent}}% more than its category average",
+      "priceAverage": "Its price is at its category average",
+      "fuelBelow": "Uses {{value}} L/100 km; the average is {{average}}",
+      "fuelAbove": "Uses {{value}} L/100 km, above the average of {{average}}",
+      "power": "{{hp}} horsepower",
+      "seats_one": "1 seat",
+      "seats_other": "{{count}} seats",
+      "age_zero": "This year's model",
+      "age_one": "1 year old",
+      "age_other": "{{count}} years old"
     },
-    "insights": {
-      "recentModel": "Recent model with updated technology",
-      "competitivePrice": "Very competitive price in its segment",
-      "balancedPrice": "Balanced price for its category",
-      "premiumVehicle": "Premium vehicle with advanced features",
-      "efficientFuel": "Efficient fuel consumption",
-      "modernDesign": "Modern and attractive design",
-      "economicMaintenance": "Economic maintenance"
-    },
-    "recommendationsText": {
-      "budgetFriendly": "Ideal for tight budgets",
-      "dailyUrban": "Perfect for daily urban use",
-      "firstPurchase": "Excellent first purchase option",
-      "familyBalance": "Ideal for families seeking balance",
-      "mixedUse": "Perfect for mixed urban-highway use",
-      "professionals": "Excellent option for professionals",
-      "executives": "Ideal for executives and professionals",
-      "longTrips": "Perfect for long trips and comfort",
-      "premiumOption": "Excellent premium option",
-      "colombianMarket": "Recommended for the Colombian market"
+    "uses": {
+      "city": "City driving",
+      "bigFamily": "Large families",
+      "family": "Families",
+      "highway": "Highway",
+      "budget": "Tight budgets",
+      "cargo": "Cargo",
+      "weekend": "Weekends",
+      "newest": "A recent model",
+      "balanced": "General use"
     }
   },
   "vehicleData": {
@@ -433,75 +422,52 @@
       "Deportivo": "Sports",
       "Hatchback": "Hatchback",
       "Van": "Van",
-      "Camioneta": "Truck"
+      "Camioneta": "Truck",
+      "Coupé": "Coupe",
+      "Convertible": "Convertible"
     },
     "passengers": "passengers",
-    "passenger": "passenger"
-  },
-  "vehicleFeatures": {
-    "Sistema de seguridad estándar": "Standard safety system",
-    "Conectividad básica": "Basic connectivity",
-    "Comodidad para pasajeros": "Passenger comfort",
-    "Eficiencia de combustible": "Fuel efficiency",
-    "Mantenimiento accesible": "Accessible maintenance",
-    "Motor estándar": "Standard engine",
-    "Potencia estándar": "Standard power",
-    "Torque estándar": "Standard torque",
-    "Consumo estándar": "Standard consumption",
-    "Aceleración estándar": "Standard acceleration",
-    "Velocidad máxima estándar": "Standard top speed",
-    "Maletero estándar": "Standard cargo",
-    "Tracción estándar": "Standard drivetrain",
-    "Peso estándar": "Standard weight",
-    "Longitud estándar": "Standard length",
-    "Ancho estándar": "Standard width",
-    "Alto estándar": "Standard height"
-  },
-  "idealForTags": {
-    "Ciudad": "City",
-    "Familiar": "Family",
-    "Confiabilidad": "Reliability"
-  },
-  "specLabels": {
-    "Engine": "Engine",
-    "Power": "Power",
-    "Torque": "Torque",
-    "Transmission": "Transmission",
-    "Fuel Type": "Fuel Type",
-    "Fuel Consumption": "Fuel Consumption",
-    "Acceleration": "Acceleration",
-    "Top Speed": "Top Speed",
-    "Seats": "Seats",
-    "Doors": "Doors",
-    "Cargo": "Cargo",
-    "Drivetrain": "Drivetrain",
-    "Weight": "Weight",
-    "Length": "Length",
-    "Width": "Width",
-    "Height": "Height"
-  },
-  "dealership": {
-    "name": "Name",
-    "address": "Address",
-    "phone": "Phone",
-    "distance": "Distance",
-    "stock": "Stock",
-    "units": "units",
-    "contact": "Contact",
-    "consultLocation": "Check location",
-    "contactForInfo": "Contact for more information",
-    "mainDealer": "Main Dealer",
-    "country": "Colombia"
+    "passenger": "passenger",
+    "drivetrains": {
+      "Delantera": "Front-wheel",
+      "Trasera": "Rear-wheel",
+      "4x4": "4x4"
+    }
   },
   "currency": {
     "title": "Prices in multiple currencies",
     "loading": "Loading exchange rates...",
-    "error": "Error loading exchange rates",
+    "error": "No exchange rate available: prices are in dollars.",
     "lastUpdate": "Last update",
     "basePrice": "Base price",
     "usd": "US Dollar (USD)",
     "eur": "Euro (EUR)",
     "cop": "Colombian Peso (COP)",
     "selectCurrency": "Currency"
+  },
+  "home": {
+    "latest": "The newest models",
+    "footer": "Compare, analyze and choose with the data in front of you.",
+    "models": "3D cars by <1>vinish.dev</1>, recoloured and simplified (<3>CC BY 4.0</3>).",
+    "priceDiff": "Price difference",
+    "menu": "Menu",
+    "goCatalog": "Go to the catalog",
+    "seeAll_one": "See the vehicle",
+    "seeAll_other": "See all {{count}} vehicles"
+  },
+  "specs": {
+    "engine_type": "Engine",
+    "power_hp": "Power",
+    "torque_nm": "Torque",
+    "transmission": "Transmission",
+    "fuel_type": "Fuel",
+    "drivetrain": "Drivetrain",
+    "fuel_consumption_city": "City fuel use",
+    "fuel_consumption_highway": "Highway fuel use",
+    "seats": "Seats",
+    "curb_weight_kg": "Weight",
+    "length_mm": "Length",
+    "width_mm": "Width",
+    "height_mm": "Height"
   }
 }

@@ -37,7 +37,10 @@
     "min": "Mín",
     "max": "Máx",
     "from": "Desde",
-    "to": "Hasta"
+    "to": "Hasta",
+    "retry": "Reintentar",
+    "saving": "Guardando...",
+    "showMore": "Mostrar más"
   },
   "nav": {
     "home": "Inicio",
@@ -49,44 +52,49 @@
     "login": "Iniciar Sesión",
     "logout": "Cerrar Sesión",
     "signup": "Registrarse",
-    "admin": "Admin"
+    "admin": "Panel"
   },
   "hero": {
     "badge": "TU DECISIÓN MÁS INTELIGENTE",
-    "title": "TU AUTO IDEAL",
-    "subtitle": "Deja de buscar en mil sitios. Compara, analiza y elige el vehículo perfecto para ti con datos reales y opiniones de expertos.",
-    "brandLabel": "MARCA",
+    "title": "Tu auto ideal",
+    "subtitle": "Busca, compara y elige con datos a la vista: precio, potencia, consumo y espacio de cada auto.",
+    "brandLabel": "Marca",
     "brandPlaceholder": "Selecciona marca",
-    "modelLabel": "MODELO",
+    "modelLabel": "Modelo",
     "modelPlaceholder": "Ej: Corolla, Civic, Sentra",
-    "budgetLabel": "PRESUPUESTO",
+    "budgetLabel": "Presupuesto",
     "budgetPlaceholder": "Rango de precio",
-    "findButton": "ENCONTRAR",
-    "budgetRanges": {
-      "0-15000": "$0 - $15.000",
-      "15000-30000": "$15.000 - $30.000",
-      "30000-45000": "$30.000 - $45.000",
-      "45000-60000": "$45.000 - $60.000",
-      "60000+": "$60.000+"
-    }
+    "findButton": "Buscar autos",
+    "bodyLabel": "Carrocería",
+    "colorLabel": "Color",
+    "anyBody": "Cualquiera",
+    "anyColor": "Cualquier color",
+    "stageHint": "Arrastra el auto para girarlo",
+    "turnLeft": "Girar a la izquierda",
+    "turnRight": "Girar a la derecha",
+    "anyBrand": "Todas",
+    "carAlt": "Auto de ejemplo en 3D que cambia de carrocería y color según tu búsqueda",
+    "upTo": "Hasta {{max}}",
+    "moreThan": "Más de {{min}}"
   },
   "differentiator": {
-    "badge": "DIFERENCIADOR FRENTE A COMPETIDORES",
-    "title": "Cómo Funciona",
-    "subtitle": "Nuestra plataforma revoluciona la forma de encontrar tu vehículo ideal con tecnología avanzada y datos precisos.",
-    "step1Title": "BÚSQUEDA GUIADA",
-    "step1Desc": "No solo listamos autos, guiamos tu búsqueda con datos estructurados y sugerencias personalizadas.",
-    "step2Title": "COMPARACIÓN A FONDO",
-    "step2Desc": "Compara especificaciones clave, ideal para usuarios que quieren tomar decisiones informadas.",
-    "step3Title": "DASHBOARD VISUAL",
-    "step3Desc": "Accede a un resumen de precios, características y valoraciones para cada vehículo."
+    "title": "Cómo funciona",
+    "subtitle": "Filtra el catálogo, pon tus favoritos lado a lado y revisa por qué uno te conviene más que otro.",
+    "step1Title": "Búsqueda guiada",
+    "step1Desc": "Empieza por la marca y ajusta precio, año, color y carrocería hasta quedarte con los que te sirven.",
+    "step2Title": "Comparación a fondo",
+    "step2Desc": "Pon hasta tres autos en la misma tabla y mira cuál gana en precio, potencia, consumo y espacio.",
+    "step3Title": "Análisis de cada auto",
+    "step3Desc": "Cada puntuación sale de comparar el auto con el resto del catálogo.",
+    "step1Cta": "Elige una marca para ver sus autos",
+    "step2Cta": "Comparar estos dos",
+    "step3Cta": "Ver análisis"
   },
   "search": {
     "title": "Resultados de búsqueda",
-    "showing": "Mostrando {{count}} vehículos",
     "findPerfect": "Encuentra el vehículo perfecto para ti",
     "noResults": "No se encontraron vehículos",
-    "noResultsDesc": "Intenta ajustar tus filtros de búsqueda",
+    "noResultsDesc": "Quita algún filtro o amplía el rango de precio.",
     "sortBy": "Ordenar por:",
     "bestMatch": "Mejor coincidencia",
     "priceLow": "Precio: Menor a mayor",
@@ -94,7 +102,10 @@
     "yearNew": "Año: Más reciente",
     "rating": "Calificación",
     "searchVehicles": "Buscar Vehículos",
-    "searchPlaceholder": "Buscar vehículo..."
+    "searchPlaceholder": "Buscar vehículo...",
+    "pageOf": "Página {{page}} de {{pages}}",
+    "showing_one": "1 vehículo",
+    "showing_other": "{{count}} vehículos"
   },
   "filters": {
     "title": "Filtros",
@@ -117,9 +128,9 @@
     "available": "Disponible",
     "notAvailable": "No disponible",
     "notFound": "Vehículo no encontrado",
-    "created": "Vehículo creado exitosamente",
-    "updated": "Vehículo actualizado exitosamente",
-    "deleted": "Vehículo eliminado exitosamente",
+    "created": "Vehículo agregado",
+    "updated": "Cambios guardados",
+    "deleted": "Vehículo eliminado",
     "details": "Detalles del vehículo",
     "viewDetails": "Ver Detalles",
     "specifications": "Especificaciones",
@@ -133,20 +144,26 @@
     "promoted": "Destacado",
     "noMake": "Sin marca",
     "noBrand": "Sin marca",
-    "noCategory": "Sin categoría"
+    "noCategory": "Sin categoría",
+    "removeCompare": "Quitar de la comparación"
   },
   "cart": {
     "title": "Carrito de compras",
     "empty": "Tu carrito está vacío",
     "total": "Total",
-    "checkout": "Proceder al pago",
-    "remove": "Eliminar",
+    "remove": "Quitar",
     "continueShopping": "Continuar comprando",
     "itemAdded": "Artículo agregado al carrito",
-    "itemRemoved": "Artículo eliminado del carrito",
-    "itemsCount": "{{count}} artículo(s) en el carrito",
-    "itemsCount_one": "1 artículo en el carrito",
-    "itemsCount_other": "{{count}} artículos en el carrito"
+    "itemRemoved": "Vehículo quitado del carrito",
+    "itemsCount_one": "1 vehículo en el carrito",
+    "itemsCount_other": "{{count}} vehículos en el carrito",
+    "inCart": "En el carrito",
+    "emptyHint": "Agrega autos desde el catálogo y descarga una cotización con todos.",
+    "guest": "El carrito está guardado en este navegador. Para llevarlo a tu cuenta:",
+    "compare_one": "Comparar",
+    "compare_other": "Comparar {{count}}",
+    "quote": "Descargar cotización",
+    "rateNote": "Conversión aproximada con la tasa del día. La cotización sale en dólares."
   },
   "auth": {
     "login": "Iniciar Sesión",
@@ -164,7 +181,7 @@
     "loginSuccess": "Inicio de sesión exitoso",
     "signupSuccess": "Registro exitoso",
     "logoutSuccess": "Sesión cerrada",
-    "invalidCredentials": "Credenciales inválidas",
+    "invalidCredentials": "El correo o la contraseña no coinciden.",
     "createAccount": "Crear cuenta",
     "fullName": "Nombre completo",
     "fullNamePlaceholder": "Tu nombre completo",
@@ -177,7 +194,9 @@
     "createAccountError": "Error al crear la cuenta. Intenta nuevamente.",
     "loginHere": "Inicia sesión aquí",
     "loggingIn": "Iniciando sesión...",
-    "loginError": "Error al iniciar sesión. Verifica tus credenciales."
+    "loginError": "Error al iniciar sesión. Verifica tus credenciales.",
+    "emailOrUser": "Correo o usuario",
+    "passwordHint": "Mínimo 8 caracteres, no solo números."
   },
   "admin": {
     "title": "Panel de Administración",
@@ -189,9 +208,9 @@
     "registeredVehicles": "Vehículos Registrados",
     "editVehicle": "Editar Vehículo",
     "deleteVehicle": "Eliminar Vehículo",
-    "confirmDelete": "¿Estás seguro de que deseas eliminar este vehículo?",
+    "confirmDelete": "¿Eliminar este vehículo? No se puede deshacer.",
     "registerVehicle": "Registrar Vehículo",
-    "register": "Registrar",
+    "register": "Agregar",
     "model": "Modelo",
     "year": "Año",
     "color": "Color",
@@ -202,52 +221,35 @@
     "selectFile": "Agregar Imagen",
     "allFieldsRequired": "Todos los campos son obligatorios",
     "loadingVehicles": "Cargando vehículos...",
-    "noVehiclesFound": "No se encontraron vehículos."
+    "noVehiclesFound": "No se encontraron vehículos.",
+    "brand": "Marca",
+    "priceUsd": "Precio (USD)",
+    "changeFile": "Cambiar imagen",
+    "markSold": "Marcar vendido",
+    "markAvailable": "Marcar disponible",
+    "readOnly": "Estás viendo el panel de demostración, solo de lectura. Para hacer cambios entra con una cuenta del personal.",
+    "staffOnly": "Tu cuenta no tiene permiso para cambiar el catálogo."
   },
   "comparison": {
     "title": "Comparación de Vehículos",
-    "subtitle": "Compara especificaciones, precios y características de hasta 3 vehículos",
+    "subtitle": "Precio, ficha técnica y puntuaciones de hasta 3 vehículos, lado a lado.",
     "clearAll": "Limpiar Todo",
     "addVehicle": "Agregar vehículo",
-    "goToCatalog": "Ve al catálogo para agregar vehículos",
+    "goToCatalog": "Ver todo el catálogo",
     "inComparison": "En Comparación",
     "addToComparison": "Agregar a Comparación",
     "technicalSpecs": "Especificaciones Técnicas",
     "specification": "Especificación",
-    "expertRatings": "Calificaciones de Expertos",
-    "features": "Características",
-    "priceComparison": "Comparación de Precios",
     "availableVehicles": "Vehículos Disponibles para Comparar",
     "overallScore": "Puntuación General:",
     "noVehicles": "No hay vehículos para comparar",
     "selectToStart": "Selecciona vehículos de la lista de abajo para comenzar la comparación",
-    "notAvailable": "No disponible",
-    "specs": {
-      "engine": "Motor",
-      "power": "Potencia",
-      "torque": "Torque",
-      "transmission": "Transmisión",
-      "fuelType": "Combustible",
-      "fuelConsumption": "Consumo",
-      "acceleration": "Aceleración 0-100",
-      "topSpeed": "Velocidad máxima",
-      "seats": "Asientos",
-      "doors": "Puertas",
-      "cargo": "Maletero",
-      "drivetrain": "Tracción",
-      "weight": "Peso",
-      "length": "Longitud",
-      "width": "Ancho",
-      "height": "Alto"
-    },
-    "ratings": {
-      "safety": "Seguridad",
-      "comfort": "Confort",
-      "technology": "Tecnología",
-      "performance": "Rendimiento",
-      "reliability": "Confiabilidad",
-      "value": "Valor"
-    }
+    "notAvailable": "Sin dato",
+    "inTray": "{{count}} de 3 para comparar",
+    "added": "Comparando",
+    "best": "Mejor",
+    "full_one": "Solo puedes comparar 1 a la vez.",
+    "full_other": "Puedes comparar hasta {{count}}. Quita uno para agregar este."
   },
   "features": {
     "title": "Características",
@@ -276,140 +278,127 @@
   },
   "errors": {
     "generic": "Ocurrió un error. Por favor, intenta de nuevo.",
-    "network": "Error de conexión. Verifica tu internet.",
+    "network": "No pudimos conectar con el servidor.",
     "notFound": "No encontrado",
-    "unauthorized": "No autorizado",
+    "unauthorized": "Tu cuenta no tiene permiso para hacer esto.",
     "serverError": "Error del servidor",
     "vehicleIdNotProvided": "ID de vehículo no proporcionado",
-    "loadingVehicleDetails": "Error al cargar los detalles del vehículo"
+    "loadingVehicleDetails": "Error al cargar los detalles del vehículo",
+    "sessionExpired": "Tu sesión terminó. Inicia sesión de nuevo.",
+    "vehicleSold": "Este vehículo ya no está disponible.",
+    "pageNotFound": "Esta página no existe",
+    "crash": "Algo salió mal",
+    "crashHint": "Recarga la página para continuar.",
+    "reload": "Recargar"
   },
   "details": {
     "backToSearch": "Volver a la búsqueda",
     "viewAllPhotos": "Ver todas las fotos",
     "averageRating": "Calificación promedio",
     "vehiclePrice": "Precio del vehículo",
-    "cashPrice": "*Precio de contado",
+    "cashPrice": "Precio de contado",
     "addToCart": "Agregar al carrito",
     "save": "Guardar",
-    "visualDashboard": "Dashboard Visual",
+    "visualDashboard": "Cómo se compara",
     "enginePerformance": "Motor y Rendimiento",
-    "expertScore": "Puntuación de Expertos",
     "idealFor": "Ideal para",
     "mainFeatures": "Características Principales",
     "technicalSpecs": "Especificaciones Técnicas",
-    "expertReviews": "Reseñas de Expertos",
-    "availableDealers": "Concesionarios Disponibles",
     "contact": "Contactar",
     "units": "unidades",
     "loadingDetails": "Cargando detalles del vehículo...",
     "error": "Error",
     "vehicleNotFound": "Vehículo no encontrado",
     "tabs": {
-      "overview": "Resumen",
       "specs": "Especificaciones",
-      "reviews": "Reseñas",
-      "dealers": "Concesionarios"
+      "reviews": "Reseñas"
     },
     "specsTitle": "Especificaciones Técnicas",
-    "reviewQuote": "Un vehículo confiable con buenas características para el mercado colombiano.",
-    "reviewSource": "Reseña AutoMatch",
-    "reviewAuthor": "Equipo AutoMatch"
+    "reviewCount_one": "1 reseña",
+    "reviewCount_other": "{{count}} reseñas",
+    "illustration": "Imagen ilustrativa: este vehículo aún no tiene foto propia.",
+    "noSpecs": "Aún no hay ficha técnica de este vehículo.",
+    "noReviews": "Este vehículo aún no tiene reseñas.",
+    "specsNote": "Valores aproximados del modelo. Confírmalos con el vendedor según la versión.",
+    "similar": "Otros de precio parecido"
   },
   "featuresPage": {
-    "badge": "CARACTERÍSTICAS AVANZADAS",
-    "title": "Análisis Inteligente de Vehículos",
-    "subtitle": "Descubre las características más avanzadas de AutoMatch. Nuestra plataforma utiliza inteligencia artificial y análisis de datos para brindarte la información más precisa sobre cada vehículo.",
+    "title": "Análisis de cada auto",
+    "subtitle": "Puntuaciones que puedes entender: cada una compara el auto con todos los demás del catálogo.",
     "intelligentSearch": {
-      "title": "Búsqueda Inteligente",
-      "description": "Filtros avanzados que se adaptan a tus necesidades específicas, utilizando algoritmos de machine learning para encontrar el vehículo perfecto."
+      "title": "Búsqueda flexible",
+      "description": "Escribe marca, modelo o año, con o sin tildes, y combina los filtros. El enlace guarda tu búsqueda para compartirla."
     },
     "dataAnalysis": {
-      "title": "Análisis de Datos",
-      "description": "Evaluación completa de rendimiento, seguridad, confort y tecnología basada en datos reales y reseñas de expertos."
+      "title": "Puntuaciones explicadas",
+      "description": "Precio frente a su categoría, consumo, potencia por peso y antigüedad, en una escala de 1 a 10."
     },
     "advancedComparison": {
-      "title": "Comparación Avanzada",
-      "description": "Compara hasta 3 vehículos lado a lado con métricas detalladas y visualizaciones interactivas."
+      "title": "Comparación lado a lado",
+      "description": "Hasta 3 vehículos en una tabla que marca el mejor dato de cada fila."
     },
     "personalizedRecommendations": {
-      "title": "Recomendaciones Personalizadas",
-      "description": "Sugerencias inteligentes basadas en tu perfil de conductor, presupuesto y preferencias específicas."
+      "title": "Para qué sirve cada uno",
+      "description": "Ciudad, carretera, familia o carga, según el consumo, la potencia y los asientos del auto."
     },
     "reliableData": {
-      "title": "Datos Confiables",
-      "description": "Información verificada directamente de concesionarios oficiales y fuentes confiables del sector automotriz."
+      "title": "Tres monedas",
+      "description": "Precios en pesos, dólares o euros con la tasa de cambio del día."
     },
     "intuitiveInterface": {
-      "title": "Interfaz Intuitiva",
-      "description": "Diseño moderno y fácil de usar que hace que encontrar tu vehículo ideal sea una experiencia placentera."
+      "title": "Reportes en PDF",
+      "description": "Descarga la ficha de un auto o una cotización con todo tu carrito."
     },
     "cta": {
-      "title": "¿Listo para Encontrar tu Vehículo Ideal?",
-      "subtitle": "Explora nuestra plataforma y descubre por qué miles de usuarios confían en AutoMatch",
-      "startSearch": "Comenzar Búsqueda",
-      "compareVehicles": "Comparar Vehículos"
+      "title": "Encuentra el tuyo",
+      "subtitle": "Empieza por el catálogo o compara los que ya tienes en mente.",
+      "startSearch": "Ver el catálogo",
+      "compareVehicles": "Comparar"
     }
   },
   "analysis": {
-    "title": "Análisis de Datos del Vehículo",
-    "subtitle": "Selecciona un vehículo para ver su análisis detallado y recomendaciones",
-    "selectVehicle": "Selecciona un Vehículo",
+    "title": "Analiza un vehículo",
+    "subtitle": "Elige uno para ver en qué destaca y en qué no.",
+    "selectVehicle": "Vehículo",
     "overallScore": "Puntuación General:",
-    "keyInsights": "Insights Clave",
-    "recommendations": "Recomendaciones",
+    "keyInsights": "Lo que dicen los datos",
     "compareVehicle": "Comparar Vehículo",
     "inComparison": "En Comparación",
-    "saveAnalysis": "Guardar Análisis",
-    "categories": {
-      "performance": "Rendimiento",
-      "safety": "Seguridad",
-      "comfort": "Confort",
-      "technology": "Tecnología",
-      "value": "Valor",
-      "overall": "General"
+    "saveAnalysis": "Descargar ficha en PDF",
+    "best": "Los mejor puntuados",
+    "scoreTitle": "Puntuaciones",
+    "howScored_one": "Escala de 1 a 10 frente a 1 vehículo.",
+    "howScored_other": "Escala de 1 a 10 según su lugar entre los {{count}} vehículos del catálogo. El precio se compara dentro de su categoría.",
+    "scores": {
+      "overall": "General",
+      "value": "Precio",
+      "efficiency": "Consumo",
+      "performance": "Desempeño",
+      "newness": "Antigüedad"
     },
-    "metrics": {
-      "acceleration": "Aceleración",
-      "topSpeed": "Velocidad Máxima",
-      "fuelEfficiency": "Eficiencia de Combustible",
-      "handling": "Manejo",
-      "crashTest": "Prueba de Choque",
-      "safetyFeatures": "Características de Seguridad",
-      "visibility": "Visibilidad",
-      "braking": "Frenado",
-      "rideQuality": "Calidad de Conducción",
-      "noiseLevel": "Nivel de Ruido",
-      "seatComfort": "Comodidad de Asientos",
-      "climateControl": "Control de Clima",
-      "infotainment": "Infoentretenimiento",
-      "connectivity": "Conectividad",
-      "driverAssistance": "Asistencia al Conductor",
-      "userInterface": "Interfaz de Usuario",
-      "price": "Precio",
-      "reliability": "Confiabilidad",
-      "resaleValue": "Valor de Reventa",
-      "maintenance": "Mantenimiento"
+    "facts": {
+      "priceBelow": "Cuesta {{percent}} % menos que el promedio de su categoría",
+      "priceAbove": "Cuesta {{percent}} % más que el promedio de su categoría",
+      "priceAverage": "Su precio está en el promedio de su categoría",
+      "fuelBelow": "Consume {{value}} L/100 km; el promedio es {{average}}",
+      "fuelAbove": "Consume {{value}} L/100 km, más que el promedio de {{average}}",
+      "power": "{{hp}} caballos de fuerza",
+      "seats_one": "1 asiento",
+      "seats_other": "{{count}} asientos",
+      "age_zero": "Modelo de este año",
+      "age_one": "1 año de antigüedad",
+      "age_other": "{{count}} años de antigüedad"
     },
-    "insights": {
-      "recentModel": "Modelo reciente con tecnología actualizada",
-      "competitivePrice": "Precio muy competitivo en su segmento",
-      "balancedPrice": "Precio equilibrado para su categoría",
-      "premiumVehicle": "Vehículo premium con características avanzadas",
-      "efficientFuel": "Consumo de combustible eficiente",
-      "modernDesign": "Diseño moderno y atractivo",
-      "economicMaintenance": "Mantenimiento económico"
-    },
-    "recommendationsText": {
-      "budgetFriendly": "Ideal para presupuestos ajustados",
-      "dailyUrban": "Perfecto para uso diario urbano",
-      "firstPurchase": "Excelente primera opción de compra",
-      "familyBalance": "Ideal para familias que buscan equilibrio",
-      "mixedUse": "Perfecto para uso mixto urbano-carretera",
-      "professionals": "Excelente opción para profesionales",
-      "executives": "Ideal para ejecutivos y profesionales",
-      "longTrips": "Perfecto para viajes largos y comodidad",
-      "premiumOption": "Excelente opción premium",
-      "colombianMarket": "Recomendado para el mercado colombiano"
+    "uses": {
+      "city": "Ciudad",
+      "bigFamily": "Familia grande",
+      "family": "Familia",
+      "highway": "Carretera",
+      "budget": "Presupuesto ajustado",
+      "cargo": "Carga",
+      "weekend": "Fin de semana",
+      "newest": "Modelo reciente",
+      "balanced": "Uso general"
     }
   },
   "vehicleData": {
@@ -433,75 +422,52 @@
       "Deportivo": "Deportivo",
       "Hatchback": "Hatchback",
       "Van": "Van",
-      "Camioneta": "Camioneta"
+      "Camioneta": "Camioneta",
+      "Coupé": "Coupé",
+      "Convertible": "Convertible"
     },
     "passengers": "pasajeros",
-    "passenger": "pasajero"
-  },
-  "vehicleFeatures": {
-    "Sistema de seguridad estándar": "Sistema de seguridad estándar",
-    "Conectividad básica": "Conectividad básica",
-    "Comodidad para pasajeros": "Comodidad para pasajeros",
-    "Eficiencia de combustible": "Eficiencia de combustible",
-    "Mantenimiento accesible": "Mantenimiento accesible",
-    "Motor estándar": "Motor estándar",
-    "Potencia estándar": "Potencia estándar",
-    "Torque estándar": "Torque estándar",
-    "Consumo estándar": "Consumo estándar",
-    "Aceleración estándar": "Aceleración estándar",
-    "Velocidad máxima estándar": "Velocidad máxima estándar",
-    "Maletero estándar": "Maletero estándar",
-    "Tracción estándar": "Tracción estándar",
-    "Peso estándar": "Peso estándar",
-    "Longitud estándar": "Longitud estándar",
-    "Ancho estándar": "Ancho estándar",
-    "Alto estándar": "Alto estándar"
-  },
-  "idealForTags": {
-    "Ciudad": "Ciudad",
-    "Familiar": "Familiar",
-    "Confiabilidad": "Confiabilidad"
-  },
-  "specLabels": {
-    "Engine": "Motor",
-    "Power": "Potencia",
-    "Torque": "Torque",
-    "Transmission": "Transmisión",
-    "Fuel Type": "Tipo de Combustible",
-    "Fuel Consumption": "Consumo de Combustible",
-    "Acceleration": "Aceleración",
-    "Top Speed": "Velocidad Máxima",
-    "Seats": "Asientos",
-    "Doors": "Puertas",
-    "Cargo": "Maletero",
-    "Drivetrain": "Tracción",
-    "Weight": "Peso",
-    "Length": "Longitud",
-    "Width": "Ancho",
-    "Height": "Alto"
-  },
-  "dealership": {
-    "name": "Nombre",
-    "address": "Dirección",
-    "phone": "Teléfono",
-    "distance": "Distancia",
-    "stock": "Stock",
-    "units": "unidades",
-    "contact": "Contactar",
-    "consultLocation": "Consultar ubicación",
-    "contactForInfo": "Contactar para más información",
-    "mainDealer": "Concesionario Principal",
-    "country": "Colombia"
+    "passenger": "pasajero",
+    "drivetrains": {
+      "Delantera": "Delantera",
+      "Trasera": "Trasera",
+      "4x4": "4x4"
+    }
   },
   "currency": {
     "title": "Precios en múltiples monedas",
     "loading": "Cargando tasas de cambio...",
-    "error": "Error al cargar tasas de cambio",
+    "error": "No hay tasa de cambio disponible: los precios están en dólares.",
     "lastUpdate": "Última actualización",
     "basePrice": "Precio base",
     "usd": "Dólar estadounidense (USD)",
     "eur": "Euro (EUR)",
     "cop": "Peso colombiano (COP)",
     "selectCurrency": "Moneda"
+  },
+  "home": {
+    "latest": "Los modelos más recientes",
+    "footer": "Compara, analiza y elige con datos en la mano.",
+    "models": "Autos 3D de <1>vinish.dev</1>, recoloreados y simplificados (<3>CC BY 4.0</3>).",
+    "priceDiff": "Diferencia de precio",
+    "menu": "Menú",
+    "goCatalog": "Ir al catálogo",
+    "seeAll_one": "Ver el vehículo",
+    "seeAll_other": "Ver los {{count}} vehículos"
+  },
+  "specs": {
+    "engine_type": "Motor",
+    "power_hp": "Potencia",
+    "torque_nm": "Torque",
+    "transmission": "Transmisión",
+    "fuel_type": "Combustible",
+    "drivetrain": "Tracción",
+    "fuel_consumption_city": "Consumo en ciudad",
+    "fuel_consumption_highway": "Consumo en carretera",
+    "seats": "Asientos",
+    "curb_weight_kg": "Peso",
+    "length_mm": "Largo",
+    "width_mm": "Ancho",
+    "height_mm": "Alto"
   }
 }
