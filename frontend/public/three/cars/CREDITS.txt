@@ -1,0 +1,12 @@
+Modified for AutoMatch: hidden parts removed, simplified, materials merged, repainted.
+Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Author and source: vinish.dev, https://vinish.dev/free-3d-models/
+
+sedan.glb: "Executive Sedan" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+suv.glb: "Luxury SUV" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+hatchback.glb: "Hot Hatchback" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+pickup.glb: "Crew Cab Pickup" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+coupe.glb: "Grand Tourer" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+convertible.glb: "Modern Luxury Convertible" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+van.glb: "VIP Luxury Van" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+sport.glb: "Mid-Engine Supercar" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
