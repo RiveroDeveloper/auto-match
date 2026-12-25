@@ -1,12 +1,7 @@
-const getVehicleImage = (vehicle) => {
-  if (vehicle.image_url) {
-    return vehicle.image_url;
-  }
-  if (vehicle.image) {
-    const img = vehicle.image.startsWith('/media/') ? vehicle.image : `/media/${vehicle.image}`;
-    return img;
-  }
-  return '/images/default-car.jpg';
-};
+import { bodyForCategory, PAINTS } from '../three/options';
 
-export default getVehicleImage;
+/** Foto propia o, si no hay, el auto 3D con la carrocería y el color del vehículo. */
+export const carIllustration = (category, color) => {
+  const paint = PAINTS.find((p) => p.value.toLowerCase() === (color || '').trim().toLowerCase());
+  return `${import.meta.env.BASE_URL}cars/${bodyForCategory(category)}-${(paint?.value || 'Gris').toLowerCase()}.webp`;
+};
