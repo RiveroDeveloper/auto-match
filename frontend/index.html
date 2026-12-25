@@ -1,10 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#7d1a22" />
+    <meta name="description" content="AutoMatch: busca, compara y elige tu próximo auto." />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vite + React</title>
+    <script>
+      // la foto de la portada se pide sin esperar a la aplicación
+      if (location.pathname === '/') document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: '/cars/hero.webp', fetchPriority: 'high' }));
+    </script>
+    <title>AutoMatch</title>
   </head>
   <body>
     <div id="root"></div>
