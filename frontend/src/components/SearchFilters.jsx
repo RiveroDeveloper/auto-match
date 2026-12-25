@@ -1,31 +1,15 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import './SearchFilters.css';
+import Icon from './Icon';
+import { translateCategory } from '../i18n/translateVehicleData';
 
-const SearchFilters = ({ onFilterChange, filters, makes = [], categories = [], onSearch }) => {
+const SearchFilters = ({ onFilterChange, onClear, filters, currency, makes = [], categories = [] }) => {
   const { t } = useTranslation();
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(() => window.matchMedia('(min-width: 961px)').matches);
 
   const handleFilterChange = (filterType, value) => {
     onFilterChange(filterType, value);
-  };
-
-  const clearFilters = () => {
-    // Reset all filters
-    const resetFilters = {
-      search: '',
-      priceMin: '',
-      priceMax: '',
-      brands: [],
-      yearFrom: '',
-      yearTo: '',
-      color: '',
-      category: ''
-    };
-    
-    Object.keys(resetFilters).forEach(key => {
-      onFilterChange(key, resetFilters[key]);
-    });
   };
 
   const activeFiltersCount = Object.values(filters).filter(value => {
@@ -38,21 +22,23 @@ const SearchFilters = ({ onFilterChange, filters, makes = [], categories = [], o
   return (
     <div className={`search-filters ${isExpanded ? 'expanded' : 'collapsed'}`}>
       <div className="filters-header">
-        <h3 className="filters-title">
+        <h2 className="filters-title">
           {t('common.filters')} {activeFiltersCount > 0 && `(${activeFiltersCount})`}
-        </h3>
+        </h2>
         <button 
           className="clear-filters-btn"
-          onClick={clearFilters}
+          onClick={onClear}
           disabled={activeFiltersCount === 0}
         >
           {t('common.clearFilters')}
         </button>
         <button 
           className="toggle-filters-btn"
+          aria-expanded={isExpanded}
+          aria-label={t('common.filters')}
           onClick={() => setIsExpanded(!isExpanded)}
         >
-          {isExpanded ? '−' : '+'}
+          <Icon name={isExpanded ? 'close' : 'filter'} />
         </button>
       </div>
 
@@ -63,6 +49,7 @@ const SearchFilters = ({ onFilterChange, filters, makes = [], categories = [], o
           <input
             type="text"
             placeholder={t('search.searchPlaceholder')}
+            aria-label={t('search.searchPlaceholder')}
             className="filter-input"
             value={filters.search || ''}
             onChange={(e) => handleFilterChange('search', e.target.value)}
@@ -72,11 +59,14 @@ const SearchFilters = ({ onFilterChange, filters, makes = [], categories = [], o
 
         {/* Price Range */}
         <div className="filter-group">
-          <label className="filter-label">{t('filters.priceRange')}</label>
+          <label className="filter-label">{t('filters.priceRange')} ({currency})</label>
           <div className="price-range">
             <input
               type="number"
+              inputMode="numeric"
+              min="0"
               placeholder={t('common.min')}
+              aria-label={`${t('filters.priceRange')}: ${t('common.min')}`}
               className="price-input"
               value={filters.priceMin || ''}
               onChange={(e) => handleFilterChange('priceMin', e.target.value)}
@@ -84,7 +74,10 @@ const SearchFilters = ({ onFilterChange, filters, makes = [], categories = [], o
             <span className="price-separator">-</span>
             <input
               type="number"
+              inputMode="numeric"
+              min="0"
               placeholder={t('common.max')}
+              aria-label={`${t('filters.priceRange')}: ${t('common.max')}`}
               className="price-input"
               value={filters.priceMax || ''}
               onChange={(e) => handleFilterChange('priceMax', e.target.value)}
@@ -122,7 +115,10 @@ const SearchFilters = ({ onFilterChange, filters, makes = [], categories = [], o
           <div className="year-range">
             <input
               type="number"
+              inputMode="numeric"
+              min="1950" max="2100"
               placeholder={t('common.from')}
+              aria-label={`${t('filters.year')}: ${t('common.from')}`}
               className="year-input"
               value={filters.yearFrom || ''}
               onChange={(e) => handleFilterChange('yearFrom', e.target.value)}
@@ -130,7 +126,10 @@ const SearchFilters = ({ onFilterChange, filters, makes = [], categories = [], o
             <span className="year-separator">-</span>
             <input
               type="number"
+              inputMode="numeric"
+              min="1950" max="2100"
               placeholder={t('common.to')}
+              aria-label={`${t('filters.year')}: ${t('common.to')}`}
               className="year-input"
               value={filters.yearTo || ''}
               onChange={(e) => handleFilterChange('yearTo', e.target.value)}
@@ -143,6 +142,7 @@ const SearchFilters = ({ onFilterChange, filters, makes = [], categories = [], o
           <label className="filter-label">{t('filters.color')}</label>
           <select
             className="filter-select"
+            aria-label={t('filters.color')}
             value={filters.color || ''}
             onChange={(e) => handleFilterChange('color', e.target.value)}
           >
@@ -162,34 +162,19 @@ const SearchFilters = ({ onFilterChange, filters, makes = [], categories = [], o
           <label className="filter-label">{t('filters.category')}</label>
           <select
             className="filter-select"
+            aria-label={t('filters.category')}
             value={filters.category || ''}
             onChange={(e) => handleFilterChange('category', e.target.value)}
           >
             <option value="">{t('common.allCategories')}</option>
             {categories.map(category => (
               <option key={category.id} value={category.id}>
-                {category.name}
+                {translateCategory(category.name, t)}
               </option>
             ))}
           </select>
         </div>
 
-        {/* Botón de búsqueda */}
-        <div className="search-button-container">
-          <button 
-            className="search-button"
-            onClick={() => {
-              console.log('Search button clicked in SearchFilters');
-              if (onSearch) {
-                onSearch();
-              } else {
-                console.error('onSearch function not provided');
-              }
-            }}
-          >
-            🔍 {t('search.searchVehicles')}
-          </button>
-        </div>
       </div>
     </div>
   );
