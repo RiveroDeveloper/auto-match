@@ -91,6 +91,10 @@ class VehicleSpecification(models.Model):
     power_hp = models.PositiveIntegerField(blank=True, null=True, help_text="Potencia en caballos de fuerza (HP)")
     torque_nm = models.PositiveIntegerField(blank=True, null=True, help_text="Torque en Newton-metro (Nm)")
     
+    fuel_type = models.CharField(max_length=30, blank=True, help_text="Ej: Gasolina, Híbrido")
+    drivetrain = models.CharField(max_length=30, blank=True, help_text="Ej: Delantera, Trasera, 4x4")
+    seats = models.PositiveSmallIntegerField(blank=True, null=True, help_text="Número de asientos")
+
     # --- Dimensiones y Peso ---
     length_mm = models.PositiveIntegerField(blank=True, null=True, help_text="Longitud en milímetros")
     width_mm = models.PositiveIntegerField(blank=True, null=True, help_text="Ancho en milímetros")
