@@ -1,4 +1,5 @@
 import io
+from xml.sax.saxutils import escape
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
@@ -25,7 +26,7 @@ class PdfReportGenerator(IVehicleReportGenerator):
             spaceAfter=30,
             alignment=1  # Center
         )
-        story.append(Paragraph(f"Reporte de Vehículo: {vehicle.make.name} {vehicle.model}", title_style))
+        story.append(Paragraph(escape(f"Reporte de Vehículo: {vehicle.make.name} {vehicle.model}"), title_style))
         story.append(Spacer(1, 12))
 
         # Imagen del vehículo (si existe)
@@ -33,7 +34,7 @@ class PdfReportGenerator(IVehicleReportGenerator):
             try:
                 # Ajustar ruta de imagen según tu configuración de media
                 img_path = vehicle.image.path
-                img = Image(img_path, width=400, height=300)
+                img = Image(img_path, width=400, height=280, kind='proportional')
                 img.hAlign = 'CENTER'
                 story.append(img)
                 story.append(Spacer(1, 20))
@@ -46,7 +47,7 @@ class PdfReportGenerator(IVehicleReportGenerator):
             ["Marca", vehicle.make.name],
             ["Modelo", vehicle.model],
             ["Año", str(vehicle.year)],
-            ["Precio", f"${vehicle.price:,.2f}"],
+            ["Precio", f"US$ {vehicle.price:,.2f}"],
             ["Color", vehicle.color],
             ["Categoría", vehicle.category.name if vehicle.category else "N/A"],
             ["Disponible", "Sí" if vehicle.is_available else "No"]
@@ -55,17 +56,17 @@ class PdfReportGenerator(IVehicleReportGenerator):
         # Estilo de la tabla
         table = Table(data, colWidths=[150, 300])
         table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (1, 0), colors.grey),
+            ('BACKGROUND', (0, 0), (1, 0), colors.HexColor('#94202a')),
             ('TEXTCOLOR', (0, 0), (1, 0), colors.whitesmoke),
             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, 0), 14),
             ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-            ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#f5f6f8')),
             ('TEXTCOLOR', (0, 1), (-1, -1), colors.black),
             ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
             ('FONTSIZE', (0, 1), (-1, -1), 12),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#d5d9de')),
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
             ('PADDING', (0, 0), (-1, -1), 6),
         ]))
@@ -81,7 +82,7 @@ class PdfReportGenerator(IVehicleReportGenerator):
             textColor=colors.grey,
             alignment=1
         )
-        story.append(Paragraph("Generado automáticamente por Car Store System", footer_style))
+        story.append(Paragraph("Generado automáticamente por AutoMatch", footer_style))
 
         doc.build(story)
         buffer.seek(0)

@@ -51,7 +51,7 @@ class ExcelReportGenerator(IVehicleReportGenerator):
             ["Marca", vehicle.make.name],
             ["Modelo", vehicle.model],
             ["Año", str(vehicle.year)],
-            ["Precio", f"${vehicle.price:,.2f}"],
+            ["Precio", f"US$ {vehicle.price:,.2f}"],
             ["Color", vehicle.color],
             ["Categoría", vehicle.category.name if vehicle.category else "N/A"],
             ["Disponible", "Sí" if vehicle.is_available else "No"]
@@ -80,7 +80,7 @@ class ExcelReportGenerator(IVehicleReportGenerator):
         footer_row = len(data) + 5
         ws.merge_cells(f'A{footer_row}:B{footer_row}')
         footer_cell = ws.cell(row=footer_row, column=1)
-        footer_cell.value = "Generado automáticamente por Car Store System"
+        footer_cell.value = "Generado automáticamente por AutoMatch"
         footer_cell.font = Font(size=8, italic=True, color="808080")
         footer_cell.alignment = center_alignment
         
