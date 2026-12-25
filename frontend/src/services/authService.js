@@ -1,50 +1,29 @@
 import axios from 'axios';
+import api, { AUTH_BASE_URL, tokens } from '../api/axiosGlobalInstance';
 
-// Base URL para endpoints de autenticación (están fuera de /api/v1/)
-const AUTH_BASE_URL = (import.meta.env.VITE_API_URL?.replace('/api/v1/', '') || 'http://localhost:8000/car-store').replace(/\/+$/, '');
+const normalize = (username) => username.trim().toLowerCase();
 
+/** Las cuentas usan el correo como usuario, en minúsculas; las antiguas pueden no estarlo. */
 export async function login({ username, password }) {
-  // Token endpoint está en /api/token/, no en /api/v1/token/
-  const url = `${AUTH_BASE_URL}/api/token/`;
-  const { data } = await axios.post(url, { username, password });
-  localStorage.setItem('accessToken', data.access);
-  localStorage.setItem('refreshToken', data.refresh);
-  return data;
-}
-
-export async function refreshToken() {
-  const refresh = localStorage.getItem('refreshToken');
-  if (!refresh) return null;
-  // Token refresh endpoint está en /api/token/refresh/, no en /api/v1/
-  const url = `${AUTH_BASE_URL}/api/token/refresh/`;
-  const { data } = await axios.post(url, { refresh });
-  localStorage.setItem('accessToken', data.access);
-  return data;
-}
-
-export async function signup({ username, email, password }) {
-  // Signup endpoint está en /api/signup/, no en /api/v1/signup/
-  const url = `${AUTH_BASE_URL}/api/signup/`;
-  console.log('Signup - URL:', url);
-  console.log('Signup - Data:', { username, email, password: '***' });
+  const attempt = (name) => axios.post(`${AUTH_BASE_URL}/api/token/`, { username: name, password });
+  const typed = username.trim();
+  let response;
   try {
-    const { data } = await axios.post(url, { username, email, password });
-    console.log('Signup - Success:', data);
-    return data;
+    response = await attempt(typed);
   } catch (error) {
-    console.error('Signup - Error:', error);
-    console.error('Signup - Error response:', error.response?.data);
-    throw error;
+    if (error.response?.status !== 401 || typed === normalize(typed)) throw error;
+    response = await attempt(normalize(typed));
   }
+  tokens.save(response.data);
 }
 
-export function logout() {
-  localStorage.removeItem('accessToken');
-  localStorage.removeItem('refreshToken');
-}
+export const signup = ({ name, email, password }) => {
+  const username = normalize(email);
+  return axios.post(`${AUTH_BASE_URL}/api/signup/`, { username, email: username, first_name: name.trim(), password }, {
+    headers: { 'Accept-Language': document.documentElement.lang || 'es' },
+  });
+};
 
-export function isAuthenticated() {
-  return Boolean(localStorage.getItem('accessToken'));
-}
-
-
+export const getMe = () => api.get('users/me/').then((r) => r.data);
+export const logout = () => tokens.clear();
+export const isAuthenticated = () => Boolean(tokens.access);

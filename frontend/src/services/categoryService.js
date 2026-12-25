@@ -1,7 +1,4 @@
-import api from '../api/axiosGlobalInstance'
+import api from '../api/axiosGlobalInstance';
+import { once } from '../utils/once';
 
-export const getCategories = () =>
-    api.get('/categories/').then((res) => res.data.results);
-
-export const createCategory = (payload) =>
-    api.post('/categories/', payload).then((res) => res.data);
+export const getCategories = once(() => api.get('categories/', { params: { page_size: 200 } }).then((r) => r.data.results));

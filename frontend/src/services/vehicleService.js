@@ -1,90 +1,41 @@
 import api from '../api/axiosGlobalInstance';
+import { once } from '../utils/once';
 
-export const getVehicles = (params = {}) =>
-    api.get('/vehicles/', { params }).then((res) => {
-        console.log('getVehicles - Respuesta completa:', res);
-        console.log('getVehicles - res.data:', res.data);
-        // Manejar tanto respuestas paginadas como no paginadas
-        if (res.data.results) {
-            console.log('getVehicles - Respuesta paginada, results:', res.data.results);
-            return res.data.results;
-        }
-        if (Array.isArray(res.data)) {
-            console.log('getVehicles - Respuesta directa (array):', res.data);
-            return res.data;
-        }
-        console.warn('getVehicles - Formato inesperado, devolviendo array vacío');
-        return [];
-    }).catch((error) => {
-        console.error('getVehicles - Error:', error);
-        console.error('getVehicles - Error response:', error.response);
-        throw error;
-    });
+/** Todo el catálogo. Casi siempre cabe en una petición; si crece, trae el resto en paralelo. */
+export const getAllVehicles = once(async () => {
+  const page = (n) => api.get('vehicles/', { params: { page_size: 200, page: n } }).then((r) => r.data);
+  const first = await page(1);
+  const pages = Math.ceil(first.count / 200);
+  const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => page(i + 2)));
+  return first.results.concat(...rest.map((r) => r.results));
+}, 60);
 
-export const getVehicle = (id) =>
-    api.get(`/vehicles/${id}/`).then((res) => res.data);
+const changed = (request) => request.then((r) => {
+  getAllVehicles.reset();
+  window.dispatchEvent(new Event('catalog-changed'));
+  return r.data;
+});
 
-export const createVehicle = (vehicle_data) =>
-    api.post('/vehicles/', vehicle_data, {
-        headers: {
-            'Content-Type': 'multipart/form-data'
-        }
-    }).then((res) => res.data);
+export const getVehicle = (id) => api.get(`vehicles/${id}/`).then((r) => r.data);
+export const createVehicle = (form) => changed(api.post('vehicles/', form));
+export const updateVehicle = (id, data) => changed(api.patch(`vehicles/${id}/`, data));
+export const deleteVehicle = (id) => changed(api.delete(`vehicles/${id}/`));
 
-export const updateVehicle = (id, vehicle_data) =>
-    api.put(`/vehicles/${id}/`, vehicle_data).then((res) => res.data);
+export const searchVehicles = (params, signal) =>
+  // brands viaja repetido (?brands=Kia&brands=Ford), como lo espera Django
+  api.get('vehicles/search/', { params, signal, paramsSerializer: { indexes: null } }).then((r) => r.data);
 
-export const partialUpdateVehicle = (id, vehicle_data) =>
-    api.patch(`/vehicles/${id}/`, vehicle_data).then((res) => res.data);
+export const getReviews = (id) => api.get('reviews/by_vehicle/', { params: { vehicle_id: id } }).then((r) => r.data);
 
-export const deleteVehicle = (id) =>
-    api.delete(`/vehicles/${id}/`).then((res) => res.data);
-
-// Búsquedas inteligentes
-export const searchVehicles = (searchParams = {}) => {
-    // Crear URLSearchParams para manejar correctamente los arrays
-    const params = new URLSearchParams();
-    
-    Object.keys(searchParams).forEach(key => {
-        const value = searchParams[key];
-        if (Array.isArray(value)) {
-            // Para arrays, agregar cada elemento como parámetro separado
-            value.forEach(item => {
-                params.append(key, item);
-            });
-        } else if (value !== null && value !== undefined && value !== '') {
-            params.append(key, value);
-        }
-    });
-    
-    console.log('URL params:', params.toString());
-    console.log('Search params sent to backend:', searchParams);
-    return api.get(`/vehicles/search/?${params.toString()}`).then((res) => {
-        // Manejar tanto respuestas paginadas como no paginadas
-        if (res.data.results) {
-            return res.data.results;
-        }
-        return Array.isArray(res.data) ? res.data : [];
-    });
+const download = async (url, params, filename) => {
+  const { data } = await api.get(url, { params, responseType: 'blob' });
+  const href = URL.createObjectURL(data);
+  const a = Object.assign(document.createElement('a'), { href, download: filename });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 10000);
 };
 
-export const getSearchSuggestions = (query) =>
-    api.get('/vehicles/suggestions/', { params: { q: query } }).then((res) => res.data);
-
-export const getVehiclesByMake = (makeId) =>
-    api.get(`/vehicles/by_make/?make_id=${makeId}`).then((res) => res.data);
-
-export const getVehiclesByCategory = (categoryId) =>
-    api.get(`/vehicles/by_category/?category_id=${categoryId}`).then((res) => res.data);
-
-/**
- * Descarga un reporte PDF del vehículo
- * @param {number} vehicleId - ID del vehículo
- * @returns {Promise<Blob>} Blob del archivo PDF
- */
-export const downloadVehicleReport = async (vehicleId) => {
-    const response = await api.get(`/vehicles/${vehicleId}/download_report/`, {
-        responseType: 'blob' // Importante: indicar que esperamos un blob (archivo binario)
-    });
-    return response.data; // Retorna el blob directamente
-};
+export const downloadReport = (v) => download(`vehicles/${v.id}/download_report/`, {}, `${v.brand}_${v.model}_${v.year}.pdf`.replace(/\s+/g, '_'));
+export const downloadQuote = (ids) => download('vehicles/quote/', { ids: ids.join(',') }, 'cotizacion_automatch.pdf');

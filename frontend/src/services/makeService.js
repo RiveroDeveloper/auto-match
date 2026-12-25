@@ -1,7 +1,4 @@
 import api from '../api/axiosGlobalInstance';
+import { once } from '../utils/once';
 
-export const getMakes = () =>
-    api.get('/makes/').then((res) => res.data.results);
-
-export const createMake = (payload) =>
-    api.post('/makes/', payload).then((res) => res.data);
+export const getMakes = once(() => api.get('makes/', { params: { page_size: 200 } }).then((r) => r.data.results));
