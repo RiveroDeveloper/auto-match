@@ -1,409 +1,172 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import './VehicleComparison.css';
-import { useComparison } from '../../contexts/ComparisonContext';
+import CarPhoto from '../../components/CarPhoto';
+import Icon from '../../components/Icon';
+import { LoadError, Loading } from '../../components/Status';
+import { MAX_COMPARISON, useComparison } from '../../contexts/ComparisonContext';
+import { useCatalog } from '../../contexts/useCatalog';
 import { useCurrency } from '../../contexts/CurrencyContext';
-import { getVehicles } from '../../services/vehicleService';
-import getVehicleImage from '../../utils/vehicleImage';
+import { SPECS, translateCategory } from '../../i18n/translateVehicleData';
+import { decimal, SCORES, scoreCatalog } from '../../utils/score';
+import { PATHS, vehiclePath } from '../../paths';
+
+const SHOWN = 9;
+
+/** Los que tienen el mejor valor de la fila; si empatan todos no se destaca ninguno. */
+const winners = (values, best) => {
+  const known = values.filter((v) => v != null).map(Number);
+  if (!best || known.length < 2) return [];
+  const target = best === 'max' ? Math.max(...known) : Math.min(...known);
+  return known.every((v) => v === target) ? [] : values.map((v) => v != null && Number(v) === target);
+};
 
 const VehicleComparison = () => {
   const { t } = useTranslation();
   const { formatPrice } = useCurrency();
-  const { comparisonVehicles, removeFromComparison, clearComparison, addToComparison, isInComparison, canAddMore } = useComparison();
-  const [allVehicles, setAllVehicles] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { ids, comparisonVehicles: chosen, addToComparison, removeFromComparison, clearComparison, setComparison, isInComparison, canAddMore } = useComparison();
+  const { vehicles, status, reload } = useCatalog();
+  const scores = useMemo(() => scoreCatalog(vehicles), [vehicles]);
+  const [params, setParams] = useSearchParams();
+  const [text, setText] = useState('');
+  const [limit, setLimit] = useState(SHOWN);
 
+  // un enlace compartido (?cars=1,2) define la comparación; después la dirección sigue lo elegido
+  const [opened] = useState(() => (params.get('cars') || '').split(',').map(Number).filter(Number.isInteger).filter(Boolean));
+  const [synced, setSynced] = useState(!opened.length);
+  useEffect(() => { if (!synced) { setComparison(opened); setSynced(true); } }, [synced, opened, setComparison]);
   useEffect(() => {
-    const loadVehicles = async () => {
-      try {
-        setLoading(true);
-        const data = await getVehicles();
-        const transformedVehicles = data.map(vehicle => ({
-          id: vehicle.id,
-          image: getVehicleImage(vehicle),
-          brand: vehicle.make_name || vehicle.make?.name || t('vehicle.noBrand'),
-          model: vehicle.model,
-          year: vehicle.year,
-          price: parseFloat(vehicle.price),
-          color: vehicle.color,
-          category: vehicle.category_name || vehicle.category?.name || t('vehicle.noCategory'),
-          rating: 4.5,
-          specifications: {
-            engine: 'Motor estándar',
-            power: 'Potencia estándar',
-            transmission: 'Automática',
-            fuelType: 'Gasolina',
-            seats: 5,
-            doors: 4
-          },
-          expertRatings: { 
-            safety: 8.5, 
-            comfort: 8.5, 
-            technology: 8.5, 
-            performance: 8.5, 
-            reliability: 8.5, 
-            value: 8.5 
-          },
-          features: [
-            'Sistema de seguridad estándar',
-            'Conectividad básica',
-            'Comodidad para pasajeros',
-            'Eficiencia de combustible'
-          ]
-        }));
-        setAllVehicles(transformedVehicles);
-      } catch (error) {
-        console.error('Error cargando vehículos:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
+    if (!synced) return;
+    setParams(ids.length ? { cars: ids.join(',') } : {}, { replace: true });
+  }, [ids, synced, setParams]);
 
-    loadVehicles();
-  }, []);
+  const options = useMemo(() => {
+    const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+    return vehicles
+      .filter((v) => v.isAvailable && words.every((w) => `${v.name} ${v.year} ${v.category}`.toLowerCase().includes(w)))
+      .sort((a, b) => (scores.get(b.id).overall || 0) - (scores.get(a.id).overall || 0));
+  }, [vehicles, text, scores]);
 
-
-  const translateSpecValue = (value, specKey, t) => {
-    if (typeof value !== 'string') return value;
-    
-    // Traducir según el tipo de especificación
-    switch (specKey) {
-      case 'transmission':
-        return t(`vehicleData.transmissions.${value}`, value);
-      case 'fuelType':
-        return t(`vehicleData.fuelTypes.${value}`, value);
-      case 'engine':
-      case 'power':
-      case 'torque':
-      case 'fuelConsumption':
-      case 'acceleration':
-      case 'topSpeed':
-      case 'cargo':
-      case 'drivetrain':
-      case 'weight':
-      case 'length':
-      case 'width':
-      case 'height':
-        return t(`vehicleFeatures.${value}`, value);
-      default:
-        return value;
-    }
-  };
-
-  const renderStars = (rating) => {
-    const stars = [];
-    const fullStars = Math.floor(rating);
-    const hasHalfStar = rating % 1 !== 0;
-
-    for (let i = 0; i < fullStars; i++) {
-      stars.push(<span key={i} className="star filled">★</span>);
-    }
-
-    if (hasHalfStar) {
-      stars.push(<span key="half" className="star half">★</span>);
-    }
-
-    const emptyStars = 5 - Math.ceil(rating);
-    for (let i = 0; i < emptyStars; i++) {
-      stars.push(<span key={`empty-${i}`} className="star empty">★</span>);
-    }
-
-    return stars;
-  };
-
-  const activeVehicles = comparisonVehicles;
-  const hasEmptySlots = comparisonVehicles.length < 3;
-
-  const comparisonSpecs = [
-    { key: 'engine', label: t('comparison.specs.engine') },
-    { key: 'power', label: t('comparison.specs.power') },
-    { key: 'torque', label: t('comparison.specs.torque') },
-    { key: 'transmission', label: t('comparison.specs.transmission') },
-    { key: 'fuelType', label: t('comparison.specs.fuelType') },
-    { key: 'fuelConsumption', label: t('comparison.specs.fuelConsumption') },
-    { key: 'acceleration', label: t('comparison.specs.acceleration') },
-    { key: 'topSpeed', label: t('comparison.specs.topSpeed') },
-    { key: 'seats', label: t('comparison.specs.seats') },
-    { key: 'doors', label: t('comparison.specs.doors') },
-    { key: 'cargo', label: t('comparison.specs.cargo') },
-    { key: 'drivetrain', label: t('comparison.specs.drivetrain') },
-    { key: 'weight', label: t('comparison.specs.weight') },
-    { key: 'length', label: t('comparison.specs.length') },
-    { key: 'width', label: t('comparison.specs.width') },
-    { key: 'height', label: t('comparison.specs.height') }
-  ];
-
-  const ratingSpecs = [
-    { key: 'safety', label: t('comparison.ratings.safety') },
-    { key: 'comfort', label: t('comparison.ratings.comfort') },
-    { key: 'technology', label: t('comparison.ratings.technology') },
-    { key: 'performance', label: t('comparison.ratings.performance') },
-    { key: 'reliability', label: t('comparison.ratings.reliability') },
-    { key: 'value', label: t('comparison.ratings.value') }
+  const title = (v) => `${v.name} ${v.year}`;
+  const rows = [
+    { key: 'price', label: t('vehicle.price'), best: 'min', values: chosen.map((v) => v.price), show: chosen.map((v) => formatPrice(v.price)) },
+    { key: 'category', label: t('vehicle.category'), values: [], show: chosen.map((v) => translateCategory(v.category, t)) },
+    ...SPECS.map((s) => ({
+      key: s.key, label: t(`specs.${s.key}`), best: s.best,
+      values: chosen.map((v) => v.specs?.[s.key] ?? null),
+      show: chosen.map((v) => (v.specs && s.show(v.specs[s.key], t)) || t('comparison.notAvailable')),
+    })),
   ];
 
   return (
     <div className="vehicle-comparison">
       <div className="comparison-container">
-        {/* Header */}
         <div className="comparison-header">
-          <div className="header-content">
+          <div>
             <h1 className="comparison-title">{t('comparison.title')}</h1>
-            <p className="comparison-subtitle">
-              {t('comparison.subtitle')}
-            </p>
+            <p className="comparison-subtitle">{t('comparison.subtitle')}</p>
           </div>
-          <div className="header-actions">
-            <button 
-              className="btn-secondary"
-              onClick={clearComparison}
-              disabled={activeVehicles.length === 0}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
-              </svg>
-              {t('comparison.clearAll')}
-            </button>
-          </div>
+          <button className="btn-secondary" onClick={clearComparison} disabled={!ids.length}><Icon name="close" size={18} />{t('comparison.clearAll')}</button>
         </div>
 
-        {/* Vehicle Cards */}
         <div className="vehicles-row">
-          {comparisonVehicles.map((vehicle, index) => (
-            <div key={vehicle.id} className="vehicle-column has-vehicle">
-              <div className="vehicle-card">
-                <button 
-                  className="remove-vehicle"
-                  onClick={() => removeFromComparison(vehicle.id)}
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
-                  </svg>
-                </button>
-                
-                <div className="vehicle-image">
-                  <img src={vehicle.image} alt={`${vehicle.brand} ${vehicle.model}`} />
-                </div>
-                
-                <div className="vehicle-info">
-                  <h3 className="vehicle-name">
-                    {vehicle.year} {vehicle.brand} {vehicle.model}
-                  </h3>
-                  
-                  <div className="vehicle-rating">
-                    <div className="stars">
-                      {renderStars(vehicle.rating)}
-                    </div>
-                    <span className="rating-value">{vehicle.rating}</span>
-                  </div>
-                  
-                  <div className="vehicle-price">
-                    <span className="price-value">{formatPrice(vehicle.price)}</span>
-                  </div>
-                </div>
-              </div>
+          {chosen.map((v) => (
+            <div key={v.id} className="vehicle-card">
+              <button className="remove-vehicle" aria-label={`${t('vehicle.removeCompare')}: ${title(v)}`} onClick={() => removeFromComparison(v.id)}><Icon name="close" size={18} /></button>
+              <Link to={vehiclePath(v.id)}>
+                <div className="vehicle-image"><CarPhoto vehicle={v} decorative /></div>
+                <h2 className="vehicle-name">{title(v)}</h2>
+              </Link>
+              <span className="price-value">{formatPrice(v.price)}</span>
             </div>
           ))}
-          
-          {/* Mostrar slots vacíos si hay menos de 3 vehículos */}
-          {Array.from({ length: 3 - comparisonVehicles.length }).map((_, index) => (
-            <div key={`empty-${index}`} className="vehicle-column empty-slot">
-              <div className="empty-slot-card">
-                <div className="empty-slot-content">
-                  <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
-                  </svg>
-                  <p>{t('comparison.addVehicle')}</p>
-                  <p className="empty-slot-hint">{t('comparison.goToCatalog')}</p>
-                </div>
-              </div>
-            </div>
+          {Array.from({ length: MAX_COMPARISON - chosen.length }, (_, i) => (
+            <a key={i} className="empty-slot-card" href="#compare-options" onClick={(e) => { e.preventDefault(); document.getElementById('compare-search')?.focus(); }}>
+              <Icon name="plus" size={32} /><span>{t('comparison.addVehicle')}</span>
+            </a>
           ))}
         </div>
 
-        {/* Comparison Table */}
-        {activeVehicles.length > 0 && (
-          <div className="comparison-content">
-            {/* Specifications Table */}
-            <div className="comparison-section">
+        {chosen.length > 0 && (
+          <>
+            <section className="comparison-section">
               <h2 className="section-title">{t('comparison.technicalSpecs')}</h2>
-              <div className="comparison-table">
-                <div className="table-header">
-                  <div className="spec-label-column">{t('comparison.specification')}</div>
-                  {activeVehicles.map((vehicle, index) => (
-                    <div key={index} className="vehicle-column-header">
-                      {vehicle.year} {vehicle.brand} {vehicle.model}
-                    </div>
-                  ))}
+              <div className="comparison-table" role="table" aria-label={t('comparison.technicalSpecs')} style={{ '--cars': chosen.length }}>
+                <div className="table-header" role="row">
+                  <div role="columnheader">{t('comparison.specification')}</div>
+                  {chosen.map((v) => <div key={v.id} role="columnheader">{title(v)}</div>)}
                 </div>
-                
-                <div className="table-body">
-                  {comparisonSpecs.map(spec => (
-                    <div key={spec.key} className="table-row">
-                      <div className="spec-label">{spec.label}</div>
-                      {activeVehicles.map((vehicle, index) => (
-                        <div key={index} className="spec-value">
-                          {vehicle.specifications?.[spec.key] ? translateSpecValue(vehicle.specifications[spec.key], spec.key, t) : t('comparison.notAvailable')}
+                {rows.map((r) => {
+                  const win = winners(r.values, r.best);
+                  return (
+                    <div key={r.key} className="table-row" role="row">
+                      <div className="spec-label" role="rowheader">{r.label}</div>
+                      {r.show.map((value, i) => (
+                        <div key={chosen[i].id} role="cell" className={`spec-value ${win[i] ? 'is-best' : ''}`}>
+                          {value}{win[i] && <span className="best-mark">{t('comparison.best')}</span>}
                         </div>
                       ))}
                     </div>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
-            </div>
+              <p className="score-note">{t('details.specsNote')}</p>
+            </section>
 
-            {/* Expert Ratings */}
-            <div className="comparison-section">
-              <h2 className="section-title">{t('comparison.expertRatings')}</h2>
+            <section className="comparison-section">
+              <h2 className="section-title">{t('analysis.scoreTitle')}</h2>
               <div className="ratings-comparison">
-                {ratingSpecs.map(rating => (
-                  <div key={rating.key} className="rating-row">
-                    <div className="rating-label">{rating.label}</div>
+                {['overall', ...SCORES].map((k) => (
+                  <div key={k} className="rating-row">
+                    <div className="rating-label">{t(`analysis.scores.${k}`)}</div>
                     <div className="rating-bars">
-                      {activeVehicles.map((vehicle, index) => (
-                        <div key={index} className="rating-bar-container">
-                          <div className="rating-bar">
-                            <div 
-                              className="rating-fill"
-                              style={{ width: `${((vehicle.expertRatings?.[rating.key] || 8.5) / 10) * 100}%` }}
-                            ></div>
+                      {chosen.map((v) => {
+                        const n = scores.get(v.id)?.[k];
+                        return (
+                          <div key={v.id} className="rating-bar-container">
+                            <div className="rating-bar"><div className="rating-fill" style={{ width: `${(n || 0) * 10}%` }} /></div>
+                            <span className="rating-value" aria-label={title(v)}>{n == null ? '-' : decimal(n)}</span>
                           </div>
-                          <span className="rating-value">
-                            {vehicle.expertRatings?.[rating.key] || 8.5}
-                          </span>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 ))}
               </div>
-            </div>
-
-            {/* Features Comparison */}
-            <div className="comparison-section">
-              <h2 className="section-title">{t('comparison.features')}</h2>
-              <div className="features-comparison">
-                <div className="features-grid">
-                  {activeVehicles.map((vehicle, index) => (
-                    <div key={index} className="vehicle-features">
-                      <h4 className="features-title">
-                        {vehicle.year} {vehicle.brand} {vehicle.model}
-                      </h4>
-                      <ul className="features-list">
-                        {(vehicle.features || []).map((feature, featureIndex) => (
-                          <li key={featureIndex} className="feature-item">
-                            <span className="feature-icon">✓</span>
-                            {t(`vehicleFeatures.${feature}`)}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Price Comparison */}
-            <div className="comparison-section">
-              <h2 className="section-title">{t('comparison.priceComparison')}</h2>
-              <div className="price-comparison">
-                <div className="price-chart">
-                  {activeVehicles.map((vehicle, index) => (
-                    <div key={index} className="price-bar">
-                      <div className="price-info">
-                        <span className="vehicle-name">
-                          {vehicle.year} {vehicle.brand} {vehicle.model}
-                        </span>
-                        <span className="price-value">
-                          {formatPrice(vehicle.price)}
-                        </span>
-                      </div>
-                      <div className="price-visual">
-                        <div 
-                          className="price-fill"
-                          style={{ 
-                            width: `${(vehicle.price / Math.max(...activeVehicles.map(v => v.price))) * 100}%` 
-                          }}
-                        ></div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+              <p className="score-note">{t('analysis.howScored', { count: vehicles.length })}</p>
+            </section>
+          </>
         )}
 
-        {/* Available Vehicles Section */}
-        {!loading && (
-          <div className="available-vehicles-section">
+        <section className="available-vehicles-section" id="compare-options">
+          <div className="options-head">
             <h2 className="section-title">{t('comparison.availableVehicles')}</h2>
-            <div className="vehicles-grid">
-              {allVehicles.map(vehicle => {
-                // Generar análisis para calcular puntuación general
-                const yearScore = Math.min(10, (vehicle.year - 2010) / 2 + 5);
-                const priceScore = Math.max(5, 10 - (vehicle.price / 100000000));
-                const overallScore = ((8.0 + 8.5 + 8.2 + 8.0 + priceScore) / 5);
-                
-                return (
-                  <div 
-                    key={vehicle.id}
-                    className={`vehicle-option comparison-vehicle ${isInComparison(vehicle.id) ? 'in-comparison' : ''}`}
-                  >
-                    <div className="vehicle-image">
-                      <img src={vehicle.image} alt={`${vehicle.brand} ${vehicle.model}`} />
-                    </div>
-                    <div className="vehicle-info">
-                      <h4 className="vehicle-name">{vehicle.year} {vehicle.brand} {vehicle.model}</h4>
-                      <div className="vehicle-score">
-                        <span className="score-label">{t('comparison.overallScore')}</span>
-                        <div className="overall-score">
-                          {overallScore.toFixed(1)}
-                        </div>
-                      </div>
-                      <button 
-                        className={`btn-primary add-to-comparison-btn ${isInComparison(vehicle.id) ? 'in-comparison' : ''}`}
-                        onClick={() => {
-                          if (isInComparison(vehicle.id)) {
-                            removeFromComparison(vehicle.id);
-                          } else if (canAddMore) {
-                            addToComparison(vehicle);
-                          }
-                        }}
-                        disabled={!isInComparison(vehicle.id) && !canAddMore}
-                      >
-                        {isInComparison(vehicle.id) ? t('comparison.inComparison') : t('comparison.addToComparison')}
-                      </button>
-                    </div>
+            <input id="compare-search" type="search" value={text} placeholder={t('search.searchPlaceholder')} aria-label={t('search.searchPlaceholder')} onChange={(e) => { setText(e.target.value); setLimit(SHOWN); }} />
+          </div>
+          {status === 'loading' && <Loading text={t('common.loadingVehicles')} />}
+          {status === 'error' && <LoadError onRetry={reload} />}
+          {status === 'ready' && !options.length && <p>{t('search.noResults')}</p>}
+          <div className="vehicles-grid">
+            {options.slice(0, limit).map((v) => {
+              const on = isInComparison(v.id);
+              return (
+                <div key={v.id} className={`vehicle-option ${on ? 'in-comparison' : ''}`}>
+                  <div className="vehicle-image"><CarPhoto vehicle={v} decorative /></div>
+                  <div className="vehicle-info">
+                    <h3 className="vehicle-name">{title(v)}</h3>
+                    <p className="vehicle-score">{t('comparison.overallScore')} <span className="overall-score">{scores.get(v.id).overall == null ? '-' : decimal(scores.get(v.id).overall)}</span></p>
+                    <button className="btn-primary" aria-pressed={on} disabled={!on && !canAddMore} onClick={() => (on ? removeFromComparison : addToComparison)(v.id)}>
+                      {t(on ? 'vehicle.removeCompare' : 'comparison.addToComparison')}
+                    </button>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+              );
+            })}
           </div>
-        )}
-
-        {/* Empty State */}
-        {activeVehicles.length === 0 && !loading && (
-          <div className="empty-state">
-            <div className="empty-state-content">
-              <svg width="80" height="80" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M9 3H7c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h2c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H7V5h2v12zm8-14h-2c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h2c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14h-2V5h2v12z"/>
-              </svg>
-              <h3>{t('comparison.noVehicles')}</h3>
-              <p>{t('comparison.selectToStart')}</p>
-            </div>
-          </div>
-        )}
-
-        {/* Loading State */}
-        {loading && (
-          <div className="loading-state">
-            <div className="loading-spinner">
-              <div className="spinner"></div>
-              <p>{t('common.loadingVehicles')}</p>
-            </div>
-          </div>
-        )}
+          {options.length > limit && <button className="btn-secondary show-more" onClick={() => setLimit(limit + SHOWN)}>{t('common.showMore')}</button>}
+          {options.length > 0 && <p className="more-link"><Link to={PATHS.search}>{t('comparison.goToCatalog')}</Link></p>}
+        </section>
       </div>
     </div>
   );
