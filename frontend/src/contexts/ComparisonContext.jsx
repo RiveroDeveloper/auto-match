@@ -1,53 +1,47 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useCatalog } from './useCatalog';
+import { readIds } from '../utils/storedIds';
 
 const ComparisonContext = createContext();
+export const MAX_COMPARISON = 3;
+const KEY = 'comparison';
 
 export const useComparison = () => {
   const context = useContext(ComparisonContext);
-  if (!context) {
-    throw new Error('useComparison must be used within a ComparisonProvider');
-  }
+  if (!context) throw new Error('useComparison must be used within a ComparisonProvider');
   return context;
 };
 
+/** Guarda solo los identificadores: así sobrevive a recargar y los datos nunca quedan viejos. */
 export const ComparisonProvider = ({ children }) => {
-  const [comparisonVehicles, setComparisonVehicles] = useState([]);
+  const [ids, setIds] = useState(() => readIds(KEY).slice(0, MAX_COMPARISON));
+  const { vehicles, status } = useCatalog(ids.length > 0);
 
-  const addToComparison = (vehicle) => {
-    if (comparisonVehicles.length >= 2) {
-      // Reemplazar el primer vehículo si ya hay 2
-      setComparisonVehicles([comparisonVehicles[1], vehicle]);
-    } else if (!comparisonVehicles.find(v => v.id === vehicle.id)) {
-      setComparisonVehicles([...comparisonVehicles, vehicle]);
-    }
-  };
+  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(ids)); }, [ids]);
 
-  const removeFromComparison = (vehicleId) => {
-    setComparisonVehicles(comparisonVehicles.filter(v => v.id !== vehicleId));
-  };
+  // un auto borrado del catálogo no debe seguir ocupando un puesto
+  useEffect(() => {
+    if (status !== 'ready' || !vehicles.length) return;
+    setIds((prev) => {
+      const next = prev.filter((id) => vehicles.some((v) => v.id === id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [vehicles, status]);
 
-  const clearComparison = () => {
-    setComparisonVehicles([]);
-  };
+  const addToComparison = useCallback((id) => {
+    setIds((prev) => (prev.length >= MAX_COMPARISON || prev.includes(id) ? prev : [...prev, id]));
+  }, []);
+  const removeFromComparison = useCallback((id) => setIds((prev) => prev.filter((x) => x !== id)), []);
+  const setComparison = useCallback((list) => setIds([...new Set(list)].slice(0, MAX_COMPARISON)), []);
 
-  const isInComparison = (vehicleId) => {
-    return comparisonVehicles.some(v => v.id === vehicleId);
-  };
+  const value = useMemo(() => ({
+    ids,
+    comparisonVehicles: ids.map((id) => vehicles.find((v) => v.id === id)).filter(Boolean),
+    addToComparison, removeFromComparison, setComparison,
+    clearComparison: () => setComparison([]),
+    isInComparison: (id) => ids.includes(id),
+    canAddMore: ids.length < MAX_COMPARISON,
+  }), [ids, vehicles, addToComparison, removeFromComparison, setComparison]);
 
-  const canAddMore = comparisonVehicles.length < 2;
-
-  const value = {
-    comparisonVehicles,
-    addToComparison,
-    removeFromComparison,
-    clearComparison,
-    isInComparison,
-    canAddMore
-  };
-
-  return (
-    <ComparisonContext.Provider value={value}>
-      {children}
-    </ComparisonContext.Provider>
-  );
+  return <ComparisonContext.Provider value={value}>{children}</ComparisonContext.Provider>;
 };
