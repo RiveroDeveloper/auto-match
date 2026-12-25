@@ -157,7 +157,9 @@ REST_FRAMEWORK = {
     ),
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 20   
+    'PAGE_SIZE': 20,
+    # libera ?format= para elegir PDF o Excel en download_report
+    'URL_FORMAT_OVERRIDE': None,
 }
 
 # Configuración de drf-spectacular
@@ -186,6 +188,7 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 # Base URL para construir URLs absolutas (útil en producción)
 BASE_URL = os.environ.get('BASE_URL', 'http://localhost:8000')
+FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:5173').rstrip('/')
 
 # Configuración de JWT
 from datetime import timedelta
