@@ -5,7 +5,7 @@ import './CurrencySelector.css';
 
 const CurrencySelector = () => {
   const { t } = useTranslation();
-  const { selectedCurrency, changeCurrency, loading, error } = useCurrency();
+  const { currency: selectedCurrency, changeCurrency, waiting, unavailable } = useCurrency();
 
   const currencies = [
     { code: 'COP', name: t('currency.cop'), symbol: '$' },
@@ -22,10 +22,11 @@ const CurrencySelector = () => {
       <div className="currency-selector-wrapper">
         <select
           id="currency-select"
+          aria-label={t("currency.selectCurrency")}
           className="currency-select"
           value={selectedCurrency}
           onChange={handleCurrencyChange}
-          disabled={loading}
+          disabled={waiting}
         >
           {currencies.map((currency) => (
             <option key={currency.code} value={currency.code}>
@@ -33,14 +34,9 @@ const CurrencySelector = () => {
             </option>
           ))}
         </select>
-        {loading && (
-          <span className="currency-selector-loading">
-            <span className="spinner-small"></span>
-          </span>
-        )}
-        {error && (
-          <span className="currency-selector-error" title={error}>
-            ⚠️
+        {unavailable && (
+          <span className="currency-selector-error" role="img" aria-label={t('currency.error')} title={t('currency.error')}>
+            !
           </span>
         )}
       </div>

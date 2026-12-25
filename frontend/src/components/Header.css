@@ -1,211 +1,29 @@
-.header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 1000;
-  background: rgba(26, 26, 26, 0.98);
-  backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--border-color);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+.header { position: fixed; inset: 0 0 auto; z-index: 40; height: var(--header); color: var(--ink); pointer-events: none; }
+.header-container { pointer-events: auto; position: relative; height: 60px; margin: 12px auto 0; width: min(1360px, 100% - clamp(24px, 6vw, 96px)); padding: 0 10px 0 22px; border-radius: 30px; background: var(--glass); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 #fff, 0 10px 34px rgb(38 48 60 / .1); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.logo { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 1.2rem; font-weight: 560; font-stretch: 106%; letter-spacing: -.01em; }
+.logo-mark { width: 50px; color: var(--brand); }
+.on-stage .header-container { background: rgb(255 255 255 / .13); border-color: rgb(255 255 255 / .24); box-shadow: inset 0 1px 0 rgb(255 255 255 / .28); color: #fff; }
+.on-stage .logo-mark { color: inherit; }
+.on-stage .currency-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); }
+.nav { display: flex; align-items: center; gap: 2px; }
+.nav-link { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; font-weight: 530; border-radius: 22px; white-space: nowrap; }
+.nav-link:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.nav-link[aria-current=page] { font-weight: 560; background: var(--well); }
+.nav-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 5px; border-radius: 10px; background: currentColor; font-size: .78rem; font-variant-numeric: tabular-nums; }
+.nav-count { background: var(--brand); color: #fff; }
+.on-stage .nav-count { background: #fff; color: var(--ink); }
+.header-controls { display: flex; align-items: center; gap: 4px; margin-left: 12px; }
+.language-selector button { min-width: 38px; min-height: 40px; text-align: center; font-weight: 550; border-radius: 8px; }
+.language-selector button[aria-pressed=true] { font-weight: 560; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.menu-toggle { display: none; width: 44px; height: 44px; place-items: center; }
+.header :focus-visible { outline-color: currentColor; }
+
+@media (max-width: 1080px) {
+  .menu-toggle { display: grid; }
+  .nav { position: absolute; inset: 68px 0 auto; max-height: calc(100dvh - 96px); border-radius: 26px; border: 1px solid var(--edge); box-shadow: 0 24px 60px rgb(38 48 60 / .22); display: none; flex-direction: column; align-items: stretch; gap: 0; padding: 14px; background: #f6f8fa; overflow-y: auto; }
+  .is-open .nav { display: flex; }
+  .nav, .on-stage .nav { color: var(--ink); }
+  .nav .currency-select { background-image: none; padding-right: 10px; }
+  .nav-link { min-height: 52px; padding-inline: 16px; font-size: 1.15rem; }
+  .header-controls { margin: 16px 0 0; justify-content: space-between; }
 }
-
-.header-container {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 80px;
-  position: relative;
-  flex-wrap: wrap;
-}
-
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 800;
-  font-size: 1.3rem;
-  color: #ffffff;
-  flex-shrink: 0;
-  text-decoration: none;
-  position: absolute;
-  left: 20px;
-}
-
-.logo-image {
-  width: 60px;
-  height: 60px;
-  object-fit: contain;
-  transition: all 0.3s ease;
-  align-self: center;
-  margin-top: 13px;
-}
-
-.logo:hover .logo-image {
-  transform: scale(1.05);
-}
-
-.logo-text {
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  margin-top: 4px;
-  display: none; /* Hidden by default */
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-
-.nav-link {
-  background: none;
-  border: none;
-  color: #ffffff !important;
-  font-weight: 700;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  transition: all 0.3s ease;
-  position: relative;
-  cursor: pointer;
-  padding: 8px 0;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.nav-link:hover {
-  color: #ffffff !important;
-  opacity: 0.8;
-}
-
-.nav-link.active {
-  color: var(--accent-color) !important;
-}
-
-.nav-link::after {
-  content: '';
-  position: absolute;
-  bottom: -8px;
-  left: 0;
-  width: 0;
-  height: 2px;
-  background: var(--accent-color);
-  transition: width 0.3s ease;
-}
-
-.nav-link:hover::after,
-.nav-link.active::after {
-  width: 100%;
-}
-
-.header-controls {
-  position: absolute;
-  right: 20px;
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.language-selector {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-}
-
-
-/* Very large screens - show logo text */
-@media (min-width: 1600px) {
-  .logo-text {
-    display: block;
-  }
-}
-
-/* Large screens optimization */
-@media (min-width: 1200px) {
-  .header-container {
-    max-width: 1600px;
-    padding: 0 32px;
-  }
-  
-  .logo {
-    left: 32px;
-  }
-  
-  .language-selector {
-    right: 32px;
-  }
-  
-  .nav {
-    gap: 20px;
-  }
-  
-  .nav-link {
-    font-size: 0.85rem;
-  }
-}
-
-/* Medium-large screens - reduce spacing */
-@media (max-width: 1300px) {
-  .nav {
-    gap: 12px;
-  }
-  
-  .nav-link {
-    font-size: 0.78rem;
-  }
-}
-
-/* Medium screens */
-@media (max-width: 1024px) {
-  .nav {
-    gap: 10px;
-  }
-  
-  .nav-link {
-    font-size: 0.72rem;
-    padding: 6px 0;
-  }
-}
-
-/* Mobile Navigation */
-@media (max-width: 768px) {
-  .header-container {
-    padding: 0 16px;
-    min-height: 70px;
-  }
-  
-  .logo {
-    left: 16px;
-  }
-  
-  .header-controls {
-    right: 16px;
-    gap: 8px;
-  }
-  
-  .language-selector {
-    right: auto;
-  }
-  
-  .nav {
-    display: none;
-  }
-  
-  .logo-text {
-    font-size: 1.2rem;
-    margin-top: 0px;
-  }
-  
-  .logo-image {
-    width: 60px;
-    height: 60px;
-    margin-top: 5px;
-  }
-}
-
