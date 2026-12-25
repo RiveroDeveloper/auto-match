@@ -1,29 +1,26 @@
-from django.shortcuts import render
-from rest_framework.decorators import action
-from rest_framework.response import Response
-from rest_framework import viewsets
-from .services import VehicleSearch
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.permissions import AllowAny
-from rest_framework.authentication import SessionAuthentication
-from rest_framework import status
+from django.contrib.auth import get_user_model
+from django.db.models import Avg, Count
+from django.http import HttpResponse
+from django.utils.translation import activate, get_language
 # Importar funciones de traducción para i18n
 from django.utils.translation import gettext as _
-from django.utils.translation import get_language, activate
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from .models import Buyer, Cart, CartItem, Category, Expert, Make, Review, Role, Vehicle
+from .pagination import CatalogPagination
+from .permissions import IsStaffOrReadOnly, ReviewPermission
 # Esto de abajo es para importar los datos serializados y mostrarlos en la vista
 from .serializer import (
-    MakeSerializer, CategorySerializer, VehicleSerializer, 
-    UserSerializer, RoleSerializer, BuyerSerializer, 
-    ExpertSerializer, ReviewSerializer, CartSerializer, CartItemSerializer
+    AvailableVehicleSerializer, BuyerSerializer, CartSerializer, CategorySerializer,
+    ExpertSerializer, MakeSerializer, ReviewSerializer, RoleSerializer,
+    UserSerializer, VehicleSerializer,
 )
-from .models import Make, Category, Vehicle, User, Role, Buyer, Expert, Review, Cart, CartItem
-
-from rest_framework import status
-from rest_framework.views import APIView
-from django.contrib.auth import get_user_model
-from rest_framework.permissions import AllowAny
-from django.http import HttpResponse
-from .services.report_service import VehicleReportService
+from .services import ExchangeRateService, VehicleReportService, VehicleSearch
+from .services.vehicle_search import _number
 
 User = get_user_model()
 
@@ -40,95 +37,75 @@ class SignupView(APIView):
 class MakeViewSet(viewsets.ModelViewSet):
     queryset = Make.objects.all()
     serializer_class = MakeSerializer
-    permission_classes = [AllowAny]  # Público para listar marcas
-    authentication_classes = []  # No requiere autenticación
+    permission_classes = [IsStaffOrReadOnly]
+    pagination_class = CatalogPagination
 
 class CategoryViewSet(viewsets.ModelViewSet):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
-    permission_classes = [AllowAny]  # Público para listar categorías
-    authentication_classes = []  # No requiere autenticación
+    permission_classes = [IsStaffOrReadOnly]
+    pagination_class = CatalogPagination
 
 class RoleViewSet(viewsets.ModelViewSet):
     queryset = Role.objects.all()
     serializer_class = RoleSerializer
+    permission_classes = [IsAdminUser]
 
 class UserViewSet(viewsets.ModelViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer
+    permission_classes = [IsAdminUser]
+
+    @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
+    def me(self, request):
+        """Datos de la sesión actual."""
+        user = request.user
+        return Response({
+            'id': user.id, 'username': user.username, 'email': user.email,
+            'first_name': user.first_name, 'is_staff': user.is_staff,
+        })
 
 class BuyerViewSet(viewsets.ModelViewSet):
     queryset = Buyer.objects.all()
     serializer_class = BuyerSerializer
+    permission_classes = [IsAdminUser]
 
 class ExpertViewSet(viewsets.ModelViewSet):
     queryset = Expert.objects.all()
     serializer_class = ExpertSerializer
+    permission_classes = [IsAdminUser]
 
 class VehicleViewSet(viewsets.ModelViewSet):
-    queryset = Vehicle.objects.all()
+    # Todo lo que usa el serializador llega en una sola consulta
+    queryset = (
+        Vehicle.objects.select_related('make', 'category', 'seller', 'specifications')
+        .annotate(rating=Avg('reviews__rating'), review_count=Count('reviews'))
+        .order_by('-is_available', '-year', 'make__name', 'model', 'pk')
+    )
     serializer_class = VehicleSerializer
-    permission_classes = [AllowAny]  # Público para listar y ver vehículos
-    authentication_classes = []  # No requiere autenticación
-    
-    def get_serializer_context(self):
-        context = super().get_serializer_context()
-        context['request'] = self.request
-        return context
-    
+    permission_classes = [IsStaffOrReadOnly]
+    pagination_class = CatalogPagination
+
+    def _filtered(self, **filters):
+        return Response(self.get_serializer(self.get_queryset().filter(**filters), many=True).data)
+
     # Acción básica: filtrar por marca (sin servicio)
     @action(detail=False, methods=['get'])
     def by_make(self, request):
-        make_id = request.query_params.get('make_id')
-        if make_id:
-            vehicles = Vehicle.objects.filter(make_id=make_id)
-            serializer = self.get_serializer(vehicles, many=True)
-            return Response(serializer.data)
-        return Response([])
-    
+        make_id = request.query_params.get('make_id', '')
+        return self._filtered(make_id=make_id) if make_id.isdigit() else Response([])
+
     # Acción básica: filtrar por categoría (sin servicio)
     @action(detail=False, methods=['get'])
     def by_category(self, request):
-        category_id = request.query_params.get('category_id')
-        if category_id:
-            vehicles = Vehicle.objects.filter(category_id=category_id)
-            serializer = self.get_serializer(vehicles, many=True)
-            return Response(serializer.data)
-        return Response([])
-    
-    # Acción avanzada: búsqueda inteligente (USANDO TU SERVICIO)
+        category_id = request.query_params.get('category_id', '')
+        return self._filtered(category_id=category_id) if category_id.isdigit() else Response([])
+
+    # Acción avanzada: búsqueda inteligente
     @action(detail=False, methods=['get'])
     def search(self, request):
-        # Debug: imprimir parámetros recibidos
-        print("=== BÚSQUEDA INTELIGENTE ===")
-        print("Parámetros recibidos:", dict(request.GET))
-        print("QueryDict completo:", request.GET)
-        print("Brands específicamente:", request.GET.getlist('brands'))
-        
-        # Verificar si hay algún parámetro de búsqueda
-        has_params = any([
-            request.GET.get('search'),
-            request.GET.get('price_min'),
-            request.GET.get('price_max'),
-            request.GET.get('year_from'),
-            request.GET.get('year_to'),
-            request.GET.getlist('brands'),
-        ])
-        
-        print(f"¿Hay parámetros de búsqueda? {has_params}")
-        
-        # Usar el servicio de búsqueda inteligente
-        search_service = VehicleSearch(request.GET)
-        vehicles = search_service.execute()
-        
-        print(f"Vehículos encontrados: {vehicles.count()}")
-        print("Primeros 3 vehículos:")
-        for v in vehicles[:3]:
-            print(f"  - {v.year} {v.make.name} {v.model}")
-        print("=== FIN BÚSQUEDA ===")
-        
-        serializer = self.get_serializer(vehicles, many=True)
-        return Response(serializer.data)
+        vehicles = VehicleSearch(request.query_params, self.get_queryset()).execute()
+        return Response(self.get_serializer(vehicles, many=True).data)
 
     @action(detail=False, methods=['get'])
     def available(self, request):
@@ -136,42 +113,43 @@ class VehicleViewSet(viewsets.ModelViewSet):
         Retorna lista de vehículos disponibles (is_available=True).
         Soporta filtros: make, category, min_price, max_price.
         """
-        from .serializer import AvailableVehicleSerializer
-        
-        queryset = self.get_queryset().filter(is_available=True)
-        
-        # Filtros
-        make = request.query_params.get('make')
-        if make:
-            queryset = queryset.filter(make__name__icontains=make)
-            
-        category = request.query_params.get('category')
-        if category:
-            queryset = queryset.filter(category__name__icontains=category)
-            
-        min_price = request.query_params.get('min_price')
-        if min_price:
-            queryset = queryset.filter(price__gte=min_price)
-            
-        max_price = request.query_params.get('max_price')
-        if max_price:
-            queryset = queryset.filter(price__lte=max_price)
-            
-        serializer = AvailableVehicleSerializer(queryset, many=True, context={'request': request})
-        return Response(serializer.data)
-    
+        filters = {'is_available': True}
+        params = request.query_params
+        if params.get('make'):
+            filters['make__name__icontains'] = params['make']
+        if params.get('category'):
+            filters['category__name__icontains'] = params['category']
+        for param, lookup in (('min_price', 'price__gte'), ('max_price', 'price__lte')):
+            value = _number(params.get(param, ''))
+            if value is not None:
+                filters[lookup] = value
+        queryset = self.get_queryset().filter(**filters)
+        return Response(AvailableVehicleSerializer(queryset, many=True, context={'request': request}).data)
+
+    @action(detail=False, methods=['get'])
+    def quote(self, request):
+        """Cotización en PDF de varios vehículos: ?ids=1,2,3 (máximo 20)."""
+        from .services.report_generators.quote_generator import generate_quote
+        ids = [int(i) for i in request.query_params.get('ids', '').split(',') if i.isdigit() and len(i) < 10][:20]
+        vehicles = list(self.get_queryset().filter(pk__in=ids, is_available=True))
+        if not vehicles:
+            return Response({'error': _('Vehicle not found')}, status=status.HTTP_404_NOT_FOUND)
+        response = HttpResponse(generate_quote(vehicles), content_type='application/pdf')
+        response['Content-Disposition'] = 'attachment; filename="cotizacion_automatch.pdf"'
+        return response
+
     # Acción para obtener sugerencias de búsqueda
     @action(detail=False, methods=['get'])
     def suggestions(self, request):
         """Obtener sugerencias para autocompletado"""
         query = request.GET.get('q', '').strip()
-        suggestions = []
+        suggestions = {'models': [], 'makes': [], 'categories': []}
         
         if len(query) >= 2:
             # Buscar en modelos
             models = Vehicle.objects.filter(
                 model__icontains=query
-            ).values_list('model', flat=True).distinct()[:5]
+            ).order_by('model').values_list('model', flat=True).distinct()[:5]
             
             # Buscar en marcas
             makes = Make.objects.filter(
@@ -192,7 +170,7 @@ class VehicleViewSet(viewsets.ModelViewSet):
         return Response(suggestions)
     
     # Acción para debug - verificar datos
-    @action(detail=False, methods=['get'])
+    @action(detail=False, methods=['get'], permission_classes=[IsAdminUser])
     def debug(self, request):
         """Endpoint para debug - verificar qué datos tenemos"""
         debug_info = {
@@ -248,15 +226,24 @@ class VehicleViewSet(viewsets.ModelViewSet):
         return response
     
 class ReviewViewSet(viewsets.ModelViewSet):
-    queryset = Review.objects.all()
+    queryset = Review.objects.select_related('vehicle__make', 'author__user').order_by('-created_at')
     serializer_class = ReviewSerializer
+    permission_classes = [ReviewPermission]
+
+    def perform_create(self, serializer):
+        # Un experto solo puede firmar con su propio nombre
+        user = self.request.user
+        if hasattr(user, 'expert'):
+            serializer.save(author=user.expert)
+        else:
+            serializer.save()
     
     # Acción básica: reseñas por vehículo
     @action(detail=False, methods=['get'])
     def by_vehicle(self, request):
-        vehicle_id = request.query_params.get('vehicle_id')
-        if vehicle_id:
-            reviews = Review.objects.filter(vehicle_id=vehicle_id)
+        vehicle_id = request.query_params.get('vehicle_id', '')
+        if vehicle_id.isdigit():
+            reviews = self.get_queryset().filter(vehicle_id=vehicle_id)
             serializer = self.get_serializer(reviews, many=True)
             return Response(serializer.data)
         return Response([])
@@ -264,149 +251,59 @@ class ReviewViewSet(viewsets.ModelViewSet):
     # Acción básica: reseñas por experto
     @action(detail=False, methods=['get'])
     def by_expert(self, request):
-        expert_id = request.query_params.get('expert_id')
-        if expert_id:
-            reviews = Review.objects.filter(author_id=expert_id)
+        expert_id = request.query_params.get('expert_id', '')
+        if expert_id.isdigit():
+            reviews = self.get_queryset().filter(author_id=expert_id)
             serializer = self.get_serializer(reviews, many=True)
             return Response(serializer.data)
         return Response([])
 
     
-class CartViewSet(viewsets.ModelViewSet):
+class CartViewSet(viewsets.GenericViewSet):
+    """
+    Carrito del usuario autenticado. Los visitantes sin cuenta guardan el suyo
+    en el navegador y se pasa a esta API cuando inician sesión.
+    """
     serializer_class = CartSerializer
-    permission_classes = [AllowAny]  # Temporalmente para pruebas - permite tanto usuarios autenticados como anónimos
+    permission_classes = [IsAuthenticated]
 
-    def get_queryset(self):
-        # Cada usuario solo puede ver su propio carrito
-        print(f"=== CART GET_QUERYSET ===")
-        print(f"User authenticated: {self.request.user.is_authenticated}")
-        print(f"User: {self.request.user}")
-        print(f"Auth header: {self.request.headers.get('Authorization', 'Not found')}")
-        
-        try:
-            # Usar el usuario autenticado si existe, sino usar usuario de prueba
-            if self.request.user.is_authenticated:
-                user = self.request.user
-                print(f"Using authenticated user: {user.username}")
-            else:
-                user = User.objects.first()  # Usar el primer usuario como prueba
-                print(f"Using first user for testing: {user.username if user else 'No users found'}")
-            
-            if user:
-                buyer, created = Buyer.objects.get_or_create(
-                    user=user,
-                    defaults={'usageProfile': 'General', 'preferences': []}
-                )
-                print(f"Buyer {'created' if created else 'found'}: {buyer}")
-                cart, created = Cart.objects.get_or_create(buyer=buyer)
-                print(f"Cart {'created' if created else 'found'}: {cart.id}")
-                queryset = Cart.objects.filter(buyer=buyer)
-                print(f"Queryset count: {queryset.count()}")
-                return queryset
-            
-            print("No user found")
-            return Cart.objects.none()
-        except Exception as e:
-            print(f"Error en get_queryset: {e}")
-            import traceback
-            traceback.print_exc()
-            return Cart.objects.none()
+    def get_cart(self):
+        buyer, _created = Buyer.objects.get_or_create(
+            user=self.request.user, defaults={'usageProfile': 'General', 'preferences': []}
+        )
+        return Cart.objects.get_or_create(buyer=buyer)[0]
 
-    def list(self, request, *args, **kwargs):
-        """Override list to return array directly instead of paginated response"""
-        print(f"=== CART LIST METHOD ===")
-        queryset = self.get_queryset()
-        print(f"Queryset from get_queryset: {queryset.count()} items")
-        serializer = self.get_serializer(queryset, many=True)
-        print(f"Serialized data: {len(serializer.data)} items")
-        print(f"Serialized content: {serializer.data}")
-        return Response(serializer.data)
+    def cart_response(self, cart, code=status.HTTP_200_OK):
+        return Response(self.get_serializer(cart).data, status=code)
+
+    def list(self, request):
+        return self.cart_response(self.get_cart())
 
     @action(detail=False, methods=['post'])
     def add_item(self, request):
-        """Agregar un vehículo al carrito del usuario actual sin requerir pk del carrito."""
-        print(f"=== CART ADD ITEM ===")
-        print(f"User authenticated: {request.user.is_authenticated}")
-        print(f"User: {request.user}")
-        print(f"Request data: {request.data}")
-        
+        """Agrega un vehículo disponible: {"vehicle_id": 1}. Repetirlo no lo duplica."""
+        vehicle = Vehicle.objects.filter(pk=self._id(request, 'vehicle_id')).first()
+        if vehicle is None:
+            return Response({'code': 'not_found', 'error': _('Vehicle not found')}, status=status.HTTP_404_NOT_FOUND)
+        if not vehicle.is_available:
+            return Response({'code': 'unavailable', 'error': _('Vehicle not available')}, status=status.HTTP_409_CONFLICT)
+        cart = self.get_cart()
+        _item, created = CartItem.objects.get_or_create(cart=cart, vehicle=vehicle)
+        return self.cart_response(cart, status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+
+    @action(detail=False, methods=['post'])
+    def remove_item(self, request):
+        """Quita un vehículo del carrito: {"vehicle_id": 1}."""
+        cart = self.get_cart()
+        cart.items.filter(vehicle_id=self._id(request, 'vehicle_id')).delete()
+        return self.cart_response(cart)
+
+    @staticmethod
+    def _id(request, name):
         try:
-            # Determinar usuario (autenticado o primer usuario para pruebas)
-            if request.user.is_authenticated:
-                user = request.user
-                print(f"Using authenticated user: {user.username}")
-            else:
-                user = User.objects.first()
-                print(f"Using first user for testing: {user.username if user else 'No users found'}")
-
-            if not user:
-                print("ERROR: No hay usuarios en la base de datos")
-                return Response({'error': 'No hay usuario disponible para crear carrito. Por favor, crea una cuenta primero.'}, status=status.HTTP_400_BAD_REQUEST)
-
-            buyer, created_buyer = Buyer.objects.get_or_create(
-                user=user,
-                defaults={'usageProfile': 'General', 'preferences': []}
-            )
-            print(f"Buyer {'created' if created_buyer else 'found'}: {buyer}")
-            
-            cart, created_cart = Cart.objects.get_or_create(buyer=buyer)
-            print(f"Cart {'created' if created_cart else 'found'}: {cart}")
-
-            vehicle_id = request.data.get('vehicle_id')
-            if not vehicle_id:
-                return Response({'error': 'Vehicle ID is required.'}, status=status.HTTP_400_BAD_REQUEST)
-
-            try:
-                vehicle = Vehicle.objects.get(id=vehicle_id)
-                print(f"Vehicle found: {vehicle}")
-            except Vehicle.DoesNotExist:
-                print(f"ERROR: Vehicle {vehicle_id} not found")
-                return Response({'error': 'Vehicle not found.'}, status=status.HTTP_404_NOT_FOUND)
-
-            cart_item, created = CartItem.objects.get_or_create(cart=cart, vehicle=vehicle)
-            print(f"CartItem {'created' if created else 'found'}: {cart_item}")
-            
-            serializer = CartSerializer(cart)
-            print(f"=== CART ADD SUCCESS ===")
-            return Response(serializer.data, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
-        except Exception as e:
-            print(f"ERROR in add_item: {str(e)}")
-            return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-
-    @action(detail=True, methods=['post'])
-    def add_item(self, request, pk=None):
-        cart = self.get_object() # Obtiene el carrito del usuario
-        vehicle_id = request.data.get('vehicle_id')
-
-        if not vehicle_id:
-            return Response({'error': 'Vehicle ID is required.'}, status=status.HTTP_400_BAD_REQUEST)
-
-        try:
-            vehicle = Vehicle.objects.get(id=vehicle_id)
-        except Vehicle.DoesNotExist:
-            return Response({'error': 'Vehicle not found.'}, status=status.HTTP_404_NOT_FOUND)
-
-        # Crea o encuentra el item. 'defaults' solo se usa si se crea uno nuevo.
-        # Gracias a unique_together, esto no creará duplicados.
-        cart_item, created = CartItem.objects.get_or_create(cart=cart, vehicle=vehicle)
-        serializer = CartSerializer(cart)
-        return Response(serializer.data, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
-
-    @action(detail=True, methods=['post'])
-    def remove_item(self, request, pk=None):
-        cart = self.get_object()
-        item_id = request.data.get('item_id')
-
-        if not item_id:
-            return Response({'error': 'CartItem ID is required.'}, status=status.HTTP_400_BAD_REQUEST)
-
-        try:
-            item = CartItem.objects.get(id=item_id, cart=cart)
-            item.delete()
-        except CartItem.DoesNotExist:
-            return Response({'error': 'Item not found in your cart.'}, status=status.HTTP_404_NOT_FOUND)
-        
-        return Response(status=status.HTTP_204_NO_CONTENT)
+            return int(request.data.get(name))
+        except (TypeError, ValueError):
+            return 0
 
 
 # ViewSet para demostrar internacionalización
@@ -431,27 +328,11 @@ class LanguageViewSet(viewsets.ViewSet):
         """
         current_language = get_language()
         
-        # Debug: ver de dónde viene el idioma
-        accept_language = request.headers.get('Accept-Language', 'Not set')
-        cookie_language = request.COOKIES.get('django_language', 'Not set')
-        session_language = request.session.get('django_language', 'Not set')
-        
-        print(f"=== LANGUAGE DEBUG ===")
-        print(f"Current language: {current_language}")
-        print(f"Accept-Language header: {accept_language}")
-        print(f"Cookie django_language: {cookie_language}")
-        print(f"Session django_language: {session_language}")
-        
         message = _("Welcome to Car Store")
         
         return Response({
             'message': message,
             'language': current_language,
-            'debug': {
-                'accept_language_header': accept_language,
-                'cookie': cookie_language,
-                'session': session_language
-            }
         })
     
     @action(detail=False, methods=['post'])
@@ -511,16 +392,6 @@ class ExchangeRateViewSet(viewsets.ViewSet):
         Query params:
         - base: Código de moneda base (default: 'USD')
         """
-        import importlib.util
-        import os
-        # Importar desde el directorio services/ evitando conflicto con services.py
-        services_dir = os.path.join(os.path.dirname(__file__), 'services')
-        exchange_rate_path = os.path.join(services_dir, 'exchange_rate_service.py')
-        spec = importlib.util.spec_from_file_location("exchange_rate_service", exchange_rate_path)
-        exchange_rate_module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(exchange_rate_module)
-        ExchangeRateService = exchange_rate_module.ExchangeRateService
-        
         base_currency = request.query_params.get('base', 'USD')
         rates = ExchangeRateService.get_exchange_rates(base_currency)
         
@@ -538,16 +409,6 @@ class ExchangeRateViewSet(viewsets.ViewSet):
         - from_currency: Moneda origen (string, ej: 'COP')
         - to_currency: Moneda destino (string, ej: 'USD', 'EUR')
         """
-        import importlib.util
-        import os
-        # Importar desde el directorio services/ evitando conflicto con services.py
-        services_dir = os.path.join(os.path.dirname(__file__), 'services')
-        exchange_rate_path = os.path.join(services_dir, 'exchange_rate_service.py')
-        spec = importlib.util.spec_from_file_location("exchange_rate_service", exchange_rate_path)
-        exchange_rate_module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(exchange_rate_module)
-        ExchangeRateService = exchange_rate_module.ExchangeRateService
-        
         amount = request.data.get('amount')
         from_currency = request.data.get('from_currency', 'COP')
         to_currency = request.data.get('to_currency', 'USD')
@@ -569,6 +430,7 @@ class ExchangeRateViewSet(viewsets.ViewSet):
         result = ExchangeRateService.convert_price(amount, from_currency, to_currency)
         
         if "error" in result:
-            return Response(result, status=status.HTTP_400_BAD_REQUEST)
-        
+            unreachable = result['error'].startswith('Could not fetch')
+            return Response(result, status=status.HTTP_503_SERVICE_UNAVAILABLE if unreachable else status.HTTP_400_BAD_REQUEST)
+
         return Response(result)
