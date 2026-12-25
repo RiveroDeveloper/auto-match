@@ -11,6 +11,7 @@
 > **Authentication is disabled on the live demo** so visitors can explore
 > every feature (search, comparison, cart) without logging in. To re-enable
 > it, set `VITE_AUTH_DISABLED=false` in the frontend build and redeploy.
+> The admin panel is read-only without a staff account.
 
 ## Description
 
@@ -40,6 +41,13 @@ Car store project (AutoMatch) with React frontend and Django REST API backend. A
 - AWS EC2 (cloud hosting)
 - Docker (containerization)
 - Nginx (reverse proxy & static file serving)
+
+## 3D cars
+
+The cars on the home page and the catalogue illustrations are by
+[vinish.dev](https://vinish.dev/free-3d-models/), licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), recoloured and
+simplified for the web. Model names are in `frontend/public/three/cars/CREDITS.txt`.
 
 ## Installation
 
@@ -80,10 +88,12 @@ source .venv/bin/activate
 pip install -r requirements.txt
 
 # Run database migrations
-python manage.py makemigrations core
 python manage.py migrate
 
-# Create superuser (optional)
+# Fill in sample specifications, categories and prices (add --dry-run to preview)
+python manage.py curate_catalog
+
+# Create superuser (needed to manage vehicles from /panel)
 python manage.py createsuperuser
 
 # Start development server
@@ -204,7 +214,9 @@ DELETE /vehicles/{id}/ Delete a vehicle
 # Custom filters
 GET /vehicles/by_make/?make_id=1 Vehicles by make
 GET /vehicles/by_category/?category_id=2 Vehicles by category
-GET /vehicles/search/?text=toyota&category=sedan Advanced search
+GET /vehicles/search/?search=toyota Advanced search
+GET /vehicles/quote/?ids=1,2 PDF quote
+GET /vehicles/{id}/download_report/ PDF sheet (?format=excel for Excel)
 ```
 
 **Reviews**
@@ -220,31 +232,31 @@ GET /reviews/by_vehicle/?vehicle_id=1 Reviews by vehicle
 GET /reviews/by_expert/?expert_id=1 Reviews by expert
 ```
 
+**Cart** (requires login; visitors keep theirs in the browser)
+```
+GET /cart/ Current cart
+POST /cart/add_item/ {"vehicle_id": 1}
+POST /cart/remove_item/ {"vehicle_id": 1}
+```
+
+**Permissions**: anyone can read the catalog. Creating, editing and deleting
+vehicles, makes and categories requires a staff account, created with
+`python manage.py createsuperuser`. The site's panel is at `/panel`.
+
 ### Advanced Search
 
 #### Vehicle Search Parameters
-```
-GET /vehicles/search/?text=toyota&category=sedan&year_min=2020&price_max=30000
-```
+Every filter is optional. Prices are stored and filtered in **USD**; the site converts them.
 
-**Available filters:**
-- **`text`**: Search in make and model names
-- **`category`**: Filter by exact category name
-- **`year_min`**: Minimum year
-- **`year_max`**: Maximum year
-- **`price_min`**: Minimum price
-- **`price_max`**: Maximum price
+- **`search`**: words in brand, model or year, accents ignored
+- **`brands`**: brand name, can be repeated (`brands=Kia&brands=Ford`)
+- **`category_id`**, **`color`**
+- **`year_from`**, **`year_to`**
+- **`price_min`**, **`price_max`**
 
-**Search examples:**
 ```bash
-# Search Toyota Sedans from 2020 onwards
-GET /vehicles/search/?text=toyota&category=sedan&year_min=2020
-
-# Search vehicles between $20,000 and $50,000
-GET /vehicles/search/?price_min=20000&price_max=50000
-
-# Search vehicles by text only
-GET /vehicles/search/?text=civic
+# Toyota from 2020 onwards, up to 30,000 USD
+GET /vehicles/search/?brands=Toyota&year_from=2020&price_max=30000
 ```
 
 ### Testing the API
@@ -271,11 +283,12 @@ curl http://localhost:8000/car-store/api/v1/makes/
 
 # Create a new make
 curl -X POST http://localhost:8000/car-store/api/v1/makes/ \
+ -H "Authorization: Bearer <staff token>" \
  -H "Content-Type: application/json" \
  -d '{"name": "BMW"}'
 
 # Advanced search
-curl "http://localhost:8000/car-store/api/v1/vehicles/search/?text=toyota&year_min=2020"
+curl "http://localhost:8000/car-store/api/v1/vehicles/search/?search=toyota&year_from=2020"
 ```
 
 #### With Browser
