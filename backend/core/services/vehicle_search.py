@@ -1,151 +1,111 @@
-from django.db.models import Q
-from ..models import Vehicle, Make, Category
+import unicodedata
+from decimal import Decimal, InvalidOperation
+
+from django.db.models import Case, IntegerField, Q, Value, When
+
+from ..models import Category, Vehicle
+
+
+def _plain(text):
+    """Minúsculas y sin tildes, para que «sedan» encuentre «Sedán»."""
+    decomposed = unicodedata.normalize('NFD', text.lower())
+    return ''.join(c for c in decomposed if unicodedata.category(c) != 'Mn')
+
+
+def _number(value):
+    """Convierte el parámetro a número; si no es válido se ignora el filtro."""
+    try:
+        number = Decimal(str(value).strip())
+    except (InvalidOperation, ValueError):
+        return None
+    return number if number.is_finite() and abs(number) < 10 ** 10 else None
+
 
 class VehicleSearch:
-    def __init__(self, filters=None):
-        # El constructor recibe un diccionario de filtros, como request.GET
+    """Búsqueda del catálogo a partir de los parámetros de la URL (request.GET)."""
+
+    def __init__(self, filters=None, queryset=None):
         self.filters = filters if filters is not None else {}
-        self.queryset = Vehicle.objects.select_related('make', 'category').all()
+        self.queryset = queryset if queryset is not None else Vehicle.objects.select_related('make', 'category')
 
     def execute(self):
-        # Verificar si hay algún filtro activo
-        has_filters = any([
-            self.filters.get('search'),
-            self.filters.get('price_min'),
-            self.filters.get('price_max'),
-            self.filters.get('year_from'),
-            self.filters.get('year_to'),
-            self.filters.getlist('brands'),
-            self.filters.get('color'),
-            self.filters.get('category_id'),
-        ])
-        
-        if not has_filters:
-            print("No hay filtros activos, devolviendo todos los vehículos")
-            return self.queryset.order_by('-year', 'make__name')
-        
-        # Aplicar filtros solo si hay alguno activo
-        self._filter_by_search()
-        self._filter_by_brands()
+        self._filter_by_text()
         self._filter_by_make()
         self._filter_by_category()
-        self._filter_by_year()
-        self._filter_by_price()
+        self._filter_by_range('year', ('year_from', 'year_min'), ('year_to', 'year_max'))
+        self._filter_by_range('price', ('price_min',), ('price_max',))
         self._filter_by_color()
-        self._order_results()
-        
-        return self.queryset
+        return self._ordered()
 
-    def _filter_by_search(self):
-        """Búsqueda inteligente por texto en modelo, marca y categoría"""
-        search = self.filters.get('search', '').strip()
-        if search:
-            # Búsqueda más inteligente que incluye marca, modelo y categoría
-            self.queryset = self.queryset.filter(
-                Q(model__icontains=search) |
-                Q(make__name__icontains=search) |
-                Q(category__name__icontains=search) |
-                Q(color__icontains=search)
+    def _get(self, *names):
+        for name in names:
+            value = (self.filters.get(name) or '').strip()
+            if value:
+                return value
+        return ''
+
+    def _filter_by_text(self):
+        """Cada palabra debe aparecer en algún campo: «toyota corolla» funciona."""
+        words = self._get('search', 'text').split()
+        if not words:
+            return
+        categories = [(c.pk, _plain(c.name)) for c in Category.objects.all()]
+        for word in words:
+            matching = [pk for pk, name in categories if _plain(word) in name]
+            condition = (
+                Q(model__icontains=word) | Q(make__name__icontains=word)
+                | Q(color__icontains=word) | Q(category_id__in=matching)
             )
-    
-    def _filter_by_brands(self):
-        """Filtro por nombres de marcas"""
-        brands = self.filters.getlist('brands')
-        print(f"Filtro por marcas - brands recibido: {brands}, tipo: {type(brands)}")
-        print(f"Todas las marcas disponibles: {list(self.queryset.values_list('make__name', flat=True).distinct())}")
-        
-        if brands and len(brands) > 0:
-            print(f"Filtrando por marcas: {brands}")
-            # Verificar coincidencias exactas (case-insensitive)
-            self.queryset = self.queryset.filter(make__name__in=brands)
-            print(f"QuerySet después del filtro de marcas: {self.queryset.count()}")
-            
-            # Si no hay resultados, probar con coincidencia parcial
-            if self.queryset.count() == 0:
-                print("No hay coincidencias exactas, probando coincidencia parcial...")
-                # Resetear queryset
-                self.queryset = Vehicle.objects.select_related('make', 'category').all()
-                # Aplicar filtros anteriores (esto es una simplificación)
-                from django.db.models import Q
-                brand_filter = Q()
-                for brand in brands:
-                    brand_filter |= Q(make__name__icontains=brand)
-                self.queryset = self.queryset.filter(brand_filter)
-                print(f"QuerySet después del filtro parcial: {self.queryset.count()}")
+            if word.isdigit() and len(word) == 4:
+                condition |= Q(year=int(word))
+            self.queryset = self.queryset.filter(condition)
 
     def _filter_by_make(self):
-        """Filtro por marca específica"""
-        make_id = self.filters.get('make_id')
-        if make_id:
+        brands = [b for b in self.filters.getlist('brands') if b.strip()] if hasattr(self.filters, 'getlist') else []
+        if brands:
+            condition = Q()
+            for brand in brands:
+                condition |= Q(make__name__iexact=brand.strip())
+            self.queryset = self.queryset.filter(condition)
+        make_id = self._get('make_id')
+        if make_id.isdigit():
             self.queryset = self.queryset.filter(make_id=make_id)
 
     def _filter_by_category(self):
-        """Filtro por categoría específica"""
-        category_id = self.filters.get('category_id')
-        if category_id:
+        category_id = self._get('category_id')
+        if category_id.isdigit():
             self.queryset = self.queryset.filter(category_id=category_id)
+        name = self._get('category')
+        if name:
+            matching = [c.pk for c in Category.objects.all() if _plain(name) in _plain(c.name)]
+            self.queryset = self.queryset.filter(category_id__in=matching)
 
-    def _filter_by_year(self):
-        """Filtro por rango de años"""
-        year_from = self.filters.get('year_from')
-        year_to = self.filters.get('year_to')
-        
-        if year_from:
-            self.queryset = self.queryset.filter(year__gte=year_from)
-        
-        if year_to:
-            self.queryset = self.queryset.filter(year__lte=year_to)
-
-    def _filter_by_price(self):
-        """Filtro por rango de precios"""
-        price_min = self.filters.get('price_min')
-        price_max = self.filters.get('price_max')
-        
-        print(f"Filtro por precio - price_min: {price_min}, price_max: {price_max}")
-        print(f"Tipos - price_min: {type(price_min)}, price_max: {type(price_max)}")
-        
-        if price_min:
-            print(f"Aplicando filtro price__gte={price_min}")
-            self.queryset = self.queryset.filter(price__gte=price_min)
-            print(f"QuerySet después de price_min: {self.queryset.count()}")
-            
-        if price_max:
-            print(f"Aplicando filtro price__lte={price_max}")
-            self.queryset = self.queryset.filter(price__lte=price_max)
-            print(f"QuerySet después de price_max: {self.queryset.count()}")
+    def _filter_by_range(self, field, lower, upper):
+        low, high = _number(self._get(*lower)), _number(self._get(*upper))
+        # si llegan invertidos (máximo menor que mínimo) se entienden al derecho
+        if low is not None and high is not None and low > high:
+            low, high = high, low
+        if low is not None:
+            self.queryset = self.queryset.filter(**{f'{field}__gte': low})
+        if high is not None:
+            self.queryset = self.queryset.filter(**{f'{field}__lte': high})
 
     def _filter_by_color(self):
-        """Filtro por color"""
-        color = self.filters.get('color', '').strip()
-        print(f"Filtro por color - color recibido: '{color}'")
+        color = self._get('color')
         if color:
-            print(f"Filtrando por color: {color}")
-            self.queryset = self.queryset.filter(color__icontains=color)
-            print(f"QuerySet después del filtro de color: {self.queryset.count()}")
-            # Mostrar algunos colores disponibles para debug
-            available_colors = list(self.queryset.values_list('color', flat=True).distinct())
-            print(f"Colores disponibles: {available_colors}")
+            self.queryset = self.queryset.filter(color__iexact=color)
 
-    def _order_results(self):
-        """Ordenar resultados por relevancia y año"""
-        search = self.filters.get('search', '').strip()
-        if search:
-            # Si hay búsqueda, ordenar por relevancia (coincidencias exactas primero)
-            self.queryset = self.queryset.extra(
-                select={
-                    'relevance': """
-                        CASE 
-                            WHEN LOWER(model) = LOWER(%s) THEN 1
-                            WHEN LOWER(make_id) = LOWER(%s) THEN 2
-                            WHEN LOWER(model) LIKE LOWER(%s) THEN 3
-                            WHEN LOWER(make_id) LIKE LOWER(%s) THEN 4
-                            ELSE 5
-                        END
-                    """
-                },
-                select_params=[search, search, f'%{search}%', f'%{search}%'],
-                order_by=['relevance', '-year', 'make__name']
-            )
-        else:
-            # Sin búsqueda, ordenar por año descendente y marca
-            self.queryset = self.queryset.order_by('-year', 'make__name')
+    def _ordered(self):
+        """Disponibles primero; luego los que mejor coinciden y los más recientes."""
+        order = ['-is_available']
+        text = self._get('search', 'text')
+        if text:
+            self.queryset = self.queryset.annotate(relevance=Case(
+                When(model__iexact=text, then=Value(0)),
+                When(make__name__iexact=text, then=Value(1)),
+                When(model__istartswith=text, then=Value(2)),
+                default=Value(3),
+                output_field=IntegerField(),
+            ))
+            order.append('relevance')
+        return self.queryset.order_by(*order, '-year', 'make__name', 'model', 'pk')
