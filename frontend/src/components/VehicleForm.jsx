@@ -1,92 +1,80 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { createVehicle } from '../services/vehicleService';
-import MakeSelect from './MakeSelect';
-import CategorySelect from './CategorySelect';
+import { createVehicle, updateVehicle } from '../services/vehicleService';
+import { getMakes } from '../services/makeService';
+import { getCategories } from '../services/categoryService';
+import { translateCategory } from '../i18n/translateVehicleData';
+import { PAINTS } from '../three/options';
+import notify from '../utils/notify';
+import apiError from '../utils/apiError';
 import './VehicleForm.css';
 
-export default function VehicleForm({ vehicleCreated }) {
-    const { t } = useTranslation();
-    const [formData, setFormData] = useState({
-        model: '',
-        year: '',
-        color: '',
-        price: '',
-        make_id: '',
-        category_id: '',
-        image: null,
-    });
+const NEWEST = new Date().getFullYear() + 1;
 
-    // actualizar el estado formData
-    // event.target → elemento
-    // event.target.name → atributo del modelo
-    // event.target.value → valor del elemento
+/** Crea un vehículo o, si recibe uno, lo edita. */
+export default function VehicleForm({ vehicle, onDone }) {
+  const { t } = useTranslation();
+  const [data, setData] = useState({
+    model: vehicle?.model || '', year: vehicle?.year || '', color: vehicle?.color || '', price: vehicle?.price || '',
+    make: vehicle?.makeId || '', category: vehicle?.categoryId || '', is_available: vehicle?.isAvailable ?? true,
+  });
+  const [image, setImage] = useState(null);
+  const [makes, setMakes] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [saving, setSaving] = useState(false);
 
-    const handleChange = (event) => {
-        setFormData({...formData, [event.target.name]: event.target.value});
-    };
+  useEffect(() => {
+    getMakes().then(setMakes).catch(() => notify(t('errors.network'), 'error'));
+    getCategories().then(setCategories).catch(() => {});
+  }, [t]);
 
-    const handleSubmit = async (event) => {
-        event.preventDefault();
+  const set = (e) => setData((d) => ({ ...d, [e.target.name]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
-        if (!formData.model || !formData.year || !formData.color || !formData.price || !formData.make_id || !formData.category_id) {
-            alert(t('admin.allFieldsRequired'));
-            return;
-        }
+  const submit = async (e) => {
+    e.preventDefault();
+    const form = new FormData();
+    Object.entries(data).forEach(([k, v]) => form.append(k, typeof v === 'string' ? v.trim() : v));
+    if (image) form.append('image', image);
+    setSaving(true);
+    try {
+      await (vehicle ? updateVehicle(vehicle.id, form) : createVehicle(form));
+      notify(t(vehicle ? 'vehicle.updated' : 'vehicle.created'));
+      onDone();
+    } catch (error) {
+      notify(apiError(error, t), 'error');
+      setSaving(false);
+    }
+  };
 
-        const formPayload = new FormData();
-        formPayload.append('model', formData.model);
-        formPayload.append('year', Number(formData.year));
-        formPayload.append('color', formData.color);
-        formPayload.append('price', Number(formData.price));
-        formPayload.append('make', Number(formData.make_id));
-        formPayload.append('category', Number(formData.category_id));
-        if (formData.image) formPayload.append('image', formData.image);
+  const colors = PAINTS.map((p) => [p.value, t(p.label)]);
+  if (data.color && !colors.some(([v]) => v === data.color)) colors.push([data.color, data.color]);
+  const select = (name, label, options) => (
+    <label>
+      <span>{label}</span>
+      <select name={name} value={data[name]} onChange={set} required>
+        <option value="" disabled>{t('common.select')}</option>
+        {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+      </select>
+    </label>
+  );
 
-        try {
-            const newVehicle = await createVehicle(formPayload);
-            vehicleCreated(newVehicle);
-            setFormData({ model: '', year: '', color: '', price: '', make_id: '', category_id: '', image: null });
-            // Resetear el input de archivo
-            const fileInput = document.getElementById('image-input');
-            if (fileInput) {
-                fileInput.value = '';
-            }
-        } catch (err) {
-            console.error("Error al crear vehículo:", err.response?.data || err.message);
-        }
-    };
-
-    return (
-        <form onSubmit={handleSubmit} className="vehicle-form">
-
-            <h2>{t('admin.registerVehicle')}</h2>
-
-            <input name="model" placeholder={t('admin.model')} value={formData.model} onChange={handleChange} />
-            <input name="year" placeholder={t('admin.year')} value={formData.year} onChange={handleChange} />
-            <input name="color" placeholder={t('admin.color')} value={formData.color} onChange={handleChange} />
-            <input name="price" placeholder={t('admin.price')} value={formData.price} onChange={handleChange} />
-
-            <MakeSelect value={formData.make_id} onChange={handleChange} />
-            <CategorySelect value={formData.category_id} onChange={handleChange} />
-
-            <div className="file-input-wrapper">
-              <input 
-                type="file" 
-                name="image" 
-                id="image-input"
-                accept="image/*"
-                onChange={(e) => setFormData({...formData, image: e.target.files[0]})}
-                className="file-input-hidden"
-              />
-              <label htmlFor="image-input" className="file-input-label">
-                {formData.image ? formData.image.name : t('admin.selectFile')}
-              </label>
-            </div>
-
-            <button type="submit">{t('admin.register')}</button>
-        </form>
-    );
+  return (
+    <form onSubmit={submit} className="vehicle-form">
+      {select('make', t('admin.brand'), makes.map((m) => [m.id, m.name]))}
+      <label><span>{t('admin.model')}</span><input name="model" value={data.model} onChange={set} required maxLength={100} /></label>
+      <label><span>{t('admin.year')}</span><input name="year" type="number" min="1950" max={NEWEST} value={data.year} onChange={set} required /></label>
+      <label><span>{t('admin.priceUsd')}</span><input name="price" type="number" min="1" max="99999999" step="0.01" value={data.price} onChange={set} required /></label>
+      {select('color', t('admin.color'), colors)}
+      {select('category', t('vehicle.category'), categories.map((c) => [c.id, translateCategory(c.name, t)]))}
+      <div className="file-field">
+        <input type="file" id="image-input" accept="image/*" onChange={(e) => setImage(e.target.files[0] || null)} className="file-input-hidden" />
+        <label htmlFor="image-input" className="file-input-label">{image ? image.name : t(vehicle && !vehicle.illustrated ? 'admin.changeFile' : 'admin.selectFile')}</label>
+      </div>
+      <label className="check-field"><input type="checkbox" name="is_available" checked={data.is_available} onChange={set} /><span>{t('vehicle.available')}</span></label>
+      <div className="form-buttons">
+        <button type="submit" className="btn-primary" disabled={saving}>{t(saving ? 'common.saving' : vehicle ? 'common.save' : 'admin.register')}</button>
+        <button type="button" className="btn-secondary" onClick={onDone}>{t('common.cancel')}</button>
+      </div>
+    </form>
+  );
 }
-
-
